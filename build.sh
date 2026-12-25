@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -eu
+mkdir -p public
+cp index.html resume.html admin.html assistant.css assistant.js leads.js admin.js tools.js public/

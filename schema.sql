@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS leads (id TEXT PRIMARY KEY, created_at TEXT DEFAULT CURRENT_TIMESTAMP, kind TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, company TEXT, details TEXT NOT NULL, preferred_time TEXT, timezone TEXT, status TEXT DEFAULT 'pending');
