@@ -16,7 +16,7 @@ export async function onRequestPost({request,env,waitUntil}) {
  else waitUntil((async()=>{try{
  const terms=['azure','aks','kubernetes','terraform','devops','gitops','ci/cd','sre','aws','gcp','helm','argocd','mobile','docker','monitoring','security','pipeline','consulting'].filter(t=>details.toLowerCase().includes(t));
  
- const result=await env.AI.run('@cf/google/gemma-4-26b-a4b-it',{messages:[{role:'system',content:'Rate technical relevance to cloud and DevOps consulting from 0 to 100. Return only an integer. Do not evaluate people or hiring suitability.'},{role:'user',content:JSON.stringify({kind,technicalTerms:terms})}],temperature:0,max_tokens:96});
+ const result=await env.AI.run('@cf/google/gemma-4-26b-a4b-it',{messages:[{role:'system',content:'Rate technical relevance to cloud and DevOps consulting from 0 to 100. Return only an integer. Do not evaluate people or hiring suitability.'},{role:'user',content:JSON.stringify({kind,technicalTerms:terms})}],temperature:0,chat_template_kwargs:{enable_thinking:false},max_tokens:1024});
  const raw=String(result?.choices?.[0]?.message?.content ?? result?.response ?? '').trim();
  if(!/^\d{1,3}$/.test(raw)||Number(raw)>100){
    console.warn('automatic_lead_score_invalid_response',result?.choices?.[0]?.finish_reason,raw.length);return;
