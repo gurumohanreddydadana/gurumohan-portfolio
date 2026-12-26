@@ -8,3 +8,12 @@ binding = "AI"
 binding = "DB"
 database_name = "grdlabs-db"
 database_id = "de6f1146-863b-4d2c-9811-e85f017d12e6"
+
+# Preview builds on this branch must use synthetic data only.
+[env.preview.ai]
+binding = "AI"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "grdlabs-phase3-preview"
+database_id = "a1e3401e-ae0c-435f-b1c1-4d407302f0bb"
