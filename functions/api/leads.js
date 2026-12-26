@@ -1,4 +1,4 @@
-export async function onRequestPost({request,env}) {
+export async function onRequestPost({request,env,waitUntil}) {
  const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
  if(request.headers.get('origin')!==new URL(request.url).origin)return reply({error:'Invalid origin'},403);
  if(!env.DB || !env.TURNSTILE_SECRET)return reply({error:'Enquiries are not configured yet. Please contact Guru on LinkedIn.'},503);
@@ -11,6 +11,12 @@ export async function onRequestPost({request,env}) {
  const verify=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:field('token',2048)})});
  const check=await verify.json(); if(!check.success||check.hostname!==new URL(request.url).hostname)return reply({error:'Verification failed. Try again.'},403);
  const id=crypto.randomUUID(); await env.DB.prepare('INSERT INTO leads (id,kind,name,email,company,details,preferred_time,timezone) VALUES (?,?,?,?,?,?,?,?)').bind(id,kind,name,email,company,details,time||null,zone||null).run();
+ if(env.AI && env.AI_AUTO_SCORE==='true')waitUntil((async()=>{try{
+ const terms=['azure','aks','kubernetes','terraform','devops','gitops','ci/cd','sre','aws','gcp','helm','argocd','mobile','docker','monitoring','security','pipeline','consulting'].filter(t=>details.toLowerCase().includes(t));
+ const result=await env.AI.run('@cf/meta/llama-3.1-8b-instruct',{messages:[{role:'system',content:'Rate technical relevance to cloud and DevOps consulting from 0 to 100. Return only an integer. Do not evaluate people or hiring suitability.'},{role:'user',content:JSON.stringify({kind,technicalTerms:terms})}],max_tokens:12});
+ const raw=String(result.response||'').trim();if(!/^\d{1,3}$/.test(raw)||Number(raw)>100)return;
+ await env.DB.prepare('INSERT OR IGNORE INTO lead_scores (lead_id,score) VALUES (?,?)').bind(id,Number(raw)).run();
+ }catch{console.warn('automatic_lead_score_failed')}})());
  return reply({id,message:'Request received. This is not a confirmed appointment.'},201);
  }catch{return reply({error:'Unable to submit. Please try again or use LinkedIn.'},503);}
 }
