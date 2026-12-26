@@ -11,12 +11,15 @@ export async function onRequestPost({request,env,waitUntil}) {
  const verify=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:field('token',2048)})});
  const check=await verify.json(); if(!check.success||check.hostname!==new URL(request.url).hostname)return reply({error:'Verification failed. Try again.'},403);
  const id=crypto.randomUUID(); await env.DB.prepare('INSERT INTO leads (id,kind,name,email,company,details,preferred_time,timezone) VALUES (?,?,?,?,?,?,?,?)').bind(id,kind,name,email,company,details,time||null,zone||null).run();
- if(env.AI && env.AI_AUTO_SCORE==='true')waitUntil((async()=>{try{
+ if(env.AI && String(env.AI_AUTO_SCORE).trim().toLowerCase()==='true')waitUntil((async()=>{try{
  const terms=['azure','aks','kubernetes','terraform','devops','gitops','ci/cd','sre','aws','gcp','helm','argocd','mobile','docker','monitoring','security','pipeline','consulting'].filter(t=>details.toLowerCase().includes(t));
- const result=await env.AI.run('@cf/meta/llama-3.1-8b-instruct',{messages:[{role:'system',content:'Rate technical relevance to cloud and DevOps consulting from 0 to 100. Return only an integer. Do not evaluate people or hiring suitability.'},{role:'user',content:JSON.stringify({kind,technicalTerms:terms})}],max_tokens:12});
- const raw=String(result.response||'').trim();if(!/^\d{1,3}$/.test(raw)||Number(raw)>100)return;
+ const result=await env.AI.run('@cf/google/gemma-4-26b-a4b-it',{messages:[{role:'system',content:'Rate technical relevance to cloud and DevOps consulting from 0 to 100. Return only an integer. Do not evaluate people or hiring suitability.'},{role:'user',content:JSON.stringify({kind,technicalTerms:terms})}],temperature:0,max_tokens:96});
+ const raw=String(result?.choices?.[0]?.message?.content ?? result?.response ?? '').trim();
+ if(!/^\d{1,3}$/.test(raw)||Number(raw)>100){
+   console.warn('automatic_lead_score_invalid_response');return;
+ }
  await env.DB.prepare('INSERT OR IGNORE INTO lead_scores (lead_id,score) VALUES (?,?)').bind(id,Number(raw)).run();
- }catch{console.warn('automatic_lead_score_failed')}})());
+ }catch(error){console.warn('automatic_lead_score_failed',Number(error?.code)||'unknown')}})());
  return reply({id,message:'Request received. This is not a confirmed appointment.'},201);
  }catch{return reply({error:'Unable to submit. Please try again or use LinkedIn.'},503);}
 }
