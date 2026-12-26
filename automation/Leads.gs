@@ -70,6 +70,7 @@ function syncLeads(){
     if(!(start.getTime()>Date.now()))continue;
     const tag='GRD Labs interview '+r.id;
     if(old[11]){
+     if(r.status==='confirmed'&&old[12]==='Invited'&&!String(old[14]||'').startsWith('https://')){const m=Calendar.Events.get('primary',String(old[11]));if(m.hangoutLink)sheet.getRange(i+1,15).setValue(m.hangoutLink);else if(m.conferenceData?.createRequest?.status?.statusCode==='failure')sheet.getRange(i+1,15).setValue('Meet creation failed — review Calendar');}
      if(r.status!=='confirmed'&&old[12]!=='Review cancellation'){
       MailApp.sendEmail(OWNER,'Review calendar cancellation',tag+' is now '+r.status+'. Review the event manually.');
       sheet.getRange(i+1,13).setValue('Review cancellation');
@@ -88,11 +89,12 @@ function syncLeads(){
     }
     const meetEnabled=Date.parse(props().getProperty('MEET_ENABLED_AT')||'');
     const createdAt=Date.parse(String(r.created_at).replace(' ','T').replace(/Z$/,'')+'Z');
-    if(Number.isFinite(meetEnabled)&&createdAt>=meetEnabled&&!event){
+    if(Number.isFinite(meetEnabled)&&createdAt>=meetEnabled){
      // Deterministic Calendar event ID prevents duplicate invitations on retries.
      const eventId='grd'+Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(r.id)).map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');
      let meeting;
      try{meeting=Calendar.Events.get('primary',eventId)}catch(e){if(!/404|not found/i.test(String(e)))throw e}
+     if(!meeting&&event){sheet.getRange(i+1,13).setValue('Existing private hold — review manually');continue;}
      if(!meeting)meeting=Calendar.Events.insert({id:eventId,summary:tag,description:'Confirmed GRD Labs interview',start:{dateTime:start.toISOString()},end:{dateTime:end.toISOString()},attendees:[{email:r.email}],conferenceData:{createRequest:{requestId:eventId,conferenceSolutionKey:{type:'hangoutsMeet'}}},visibility:'private',guestsCanInviteOthers:false,guestsCanSeeOtherGuests:false},'primary',{conferenceDataVersion:1,sendUpdates:'all'});
      sheet.getRange(1,15).setValue('Google Meet');
      sheet.getRange(i+1,15).setValue(meeting.hangoutLink||'Conference provisioning — check Calendar');
