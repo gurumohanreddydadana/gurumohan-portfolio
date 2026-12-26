@@ -1,5 +1,12 @@
 export async function onRequestPost({request,env}){
- if(request.headers.get('Origin')!==new URL(request.url).origin||request.headers.get('Sec-Fetch-Site')!=='same-origin')return new Response(null,{status:403});
+ // Some browser clients omit Fetch Metadata. Require the exact origin in all
+ // cases and the full custom event headers when metadata is unavailable.
+ const site=request.headers.get('Sec-Fetch-Site');
+ const sameOrigin=request.headers.get('Origin')===new URL(request.url).origin;
+ const allowed=site===null
+   ? ['X-Page','X-Event','X-Source'].every(key=>request.headers.get(key)?.trim())
+   : site==='same-origin';
+ if(!sameOrigin||!allowed)return new Response(null,{status:403});
  const page=request.headers.get('X-Page');
  const source=request.headers.get('X-Source')||'direct';
  const event=request.headers.get('X-Event')||'view';
