@@ -1,0 +1,16 @@
+# GRD Labs
+
+> DevOps consulting, cloud infrastructure, Kubernetes, CI/CD and Android and iOS release automation.
+
+## Services
+- [cicd](https://grdlabs.in/service-cicd)
+- [cloud](https://grdlabs.in/service-cloud)
+- [kubernetes](https://grdlabs.in/service-kubernetes)
+- [mobile](https://grdlabs.in/service-mobile)
+- [reliability](https://grdlabs.in/service-reliability)
+- [security](https://grdlabs.in/service-security)
+
+## Resources
+- [Technical articles](https://grdlabs.in/blog)
+- [Case studies](https://grdlabs.in/case-studies)
+- [Enquiries](https://grdlabs.in/#enquiries)
