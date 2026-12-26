@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);let token='';async function api(body){const r=await fetch('/api/admin/leads',{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});if(!r.ok && (r.status===401 || r.status===503)){
  const data=await r.json().catch(()=>({}));
  if(data.error==='admin_config'||r.status===401){
- token='';$('list').replaceChildren();
+ token='';clearData();
  const reasons={
    admin_config:'Check the production ADMIN_TOKEN for a missing value or surrounding spaces, then redeploy.',
    missing_authorization:'The API received no Authorization header. Check redirects and Cloudflare header rules.',
@@ -12,8 +12,44 @@ const $=id=>document.getElementById(id);let token='';async function api(body){co
  }
 }
 if(!r.ok)throw Error('Request failed: '+r.status);return r.json()}
-async function load(){try{const active=token;const rows=await api();if(!token||token!==active)return;$('list').replaceChildren();const summary=document.createElement('article');summary.textContent=['recruiter','freelance','interview','confirmed','closed'].map(k=>k+': '+rows.filter(r=>r.kind===k||r.status===k).length).join(' | ');$('list').append(summary);$('status').textContent=rows.length+' recent enquiries';for(const r of rows){const a=document.createElement('article');for(const [tag,value] of [['h2',r.name+' — '+r.kind],['small',r.company+' | '+r.email+' | '+r.created_at],['p',r.details],['p',r.preferred_time? r.preferred_time+' ('+r.timezone+')':''],['p','Status: '+r.status],['p','Review priority: '+(r.status==='closed'?'Closed':r.kind==='interview'?'High':r.details.length>=200&&r.company?'High':'Standard')]]){const e=document.createElement(tag);e.textContent=value;a.append(e)}const s=document.createElement('select');for(const v of ['pending','confirmed','closed']){if(v==='confirmed'&&r.kind!=='interview')continue;const o=document.createElement('option');o.value=v;o.textContent=v;o.selected=v===r.status;s.append(o)}const b=document.createElement('button');b.textContent='Save status';b.onclick=async()=>{if(s.value==='confirmed'&&!confirm('Have you checked availability and agreed this time with the recruiter?'))return;try{await api({id:r.id,status:s.value});await load()}catch(e){$('status').textContent=e.message}};a.append(s,b);$('list').append(a)}}catch(e){$('status').textContent=e.message}}
+let records=[],visible=[];
+function clearData(){
+ records=[];visible=[];$('controls').hidden=true;$('stats').replaceChildren();$('list').replaceChildren();
+ $("traffic").textContent="";
+ for(const id of ['query','kind','stage'])$(id).value='';
+}
+async function load(){
+ const active=token;
+ try{
+  const data=await api();
+  if(!token||token!==active)return;
+  records=data;$('controls').hidden=false;render();
+  fetch('/api/admin/leads?views=1',{headers:{Authorization:'Bearer '+active},cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(v=>{if(token===active)$('traffic').textContent='Page views · last 30 UTC days　'+['home','resume'].map(p=>p+' '+v.filter(x=>x.page===p).reduce((n,x)=>n+x.hits,0)).join('　/　')}).catch(()=>{if(token===active)$('traffic').textContent='Page views unavailable'});
+ }catch(e){if(!token||token===active){clearData();$('status').textContent=e.message}}
+}
+function render(){
+ const q=$('query').value.toLowerCase().trim();
+ const rows=visible=records.filter(r=>(!$('kind').value||r.kind===$('kind').value)&&(!$('stage').value||r.status===$('stage').value)&&[r.name,r.email,r.company,r.details].join(' ').toLowerCase().includes(q));
+ $('list').replaceChildren();$('stats').replaceChildren();
+ $('status').textContent=rows.length+' shown · '+records.length+' recent enquiries (latest 500)';
+ for(const k of ['recruiter','freelance','interview','pending','confirmed','closed']){
+  const n=rows.filter(r=>r.kind===k||r.status===k).length;
+  const card=document.createElement('article'),num=document.createElement('strong'),bar=document.createElement('progress');
+  num.textContent=n;bar.max=rows.length||1;bar.value=n;bar.setAttribute('aria-label',k);
+  card.append(k,num,bar);$('stats').append(card);
+ }
+ for(const r of rows){const a=document.createElement('article');for(const [tag,value] of [['h2',r.name+' — '+r.kind],['small',r.company+' | '+r.email+' | '+r.created_at],['p',r.details],['p',r.preferred_time? r.preferred_time+' ('+r.timezone+')':''],['p','Status: '+r.status],['p','Review priority: '+(r.status==='closed'?'Closed':r.kind==='interview'?'High':r.details.length>=200&&r.company?'High':'Standard')]]){const e=document.createElement(tag);e.textContent=value;a.append(e)}const s=document.createElement('select');for(const v of ['pending','confirmed','closed']){if(v==='confirmed'&&r.kind!=='interview')continue;const o=document.createElement('option');o.value=v;o.textContent=v;o.selected=v===r.status;s.append(o)}const b=document.createElement('button');b.textContent='Save status';b.onclick=async()=>{if(s.value==='confirmed'&&!confirm('Have you checked availability and agreed this time with the recruiter?'))return;try{await api({id:r.id,status:s.value});await load()}catch(e){$('status').textContent=e.message}};a.append(s,b);$('list').append(a) }}
+for(const id of ['query','kind','stage'])$(id).oninput=render;
+function cell(v){
+ const s=String(v??'');
+ return '"'+(/^[\s]*[=+@-]/.test(s)?"'":"")+s.replaceAll('"','""')+'"';
+}
+$('csv').onclick=()=>{
+ const keys=['id','created_at','kind','name','company','email','details','preferred_time','timezone','status'];
+ const data=[keys,...visible.map(r=>keys.map(k=>r[k]))].map(row=>row.map(cell).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',data],{type:'text/csv'}));a.download='grd-leads.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
 $('load').onclick=()=>{const value=$('token').value.trim();
 if(!value&&!token){$('status').textContent='Enter your admin token first.';return}
-if(value)token=value;
-$('status').textContent='Loading…';$('token').value='';load()};$('logout').onclick=()=>{token='';$('token').value='';$('list').replaceChildren();$('status').textContent='Signed out'};
+if(value){clearData();token=value;}
+$('status').textContent='Loading…';$('token').value='';load()};$('logout').onclick=()=>{token='';$('token').value='';clearData();$('status').textContent='Signed out'};

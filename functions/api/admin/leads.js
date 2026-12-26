@@ -6,6 +6,7 @@ export async function onRequest({request,env}) {
  const match=/^Bearer +([^\s]+)$/i.exec(header);
  if(!match)return out({error:'invalid_bearer_format'},401);
  if(match[1]!==env.ADMIN_TOKEN)return out({error:'token_mismatch'},401);
+ if(request.method==='GET' && new URL(request.url).searchParams.has('views')){try{return out((await env.DB.prepare("SELECT day,page,hits FROM grd_views WHERE day >= date('now','-29 days') ORDER BY day DESC").all()).results)}catch{return out([],503)}}
  if(request.method==='GET') return out((await env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC LIMIT 500').all()).results);
  if(request.method!=='POST')return out({error:'Method not allowed'},405);
  try {const b=await request.json(); if(!['pending','confirmed','closed'].includes(b.status)||typeof b.id!=='string')return out({error:'Invalid update'},400);
