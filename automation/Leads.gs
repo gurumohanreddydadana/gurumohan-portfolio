@@ -86,6 +86,19 @@ function syncLeads(){
      }
      continue;
     }
+    const meetEnabled=Date.parse(props().getProperty('MEET_ENABLED_AT')||'');
+    const createdAt=Date.parse(String(r.created_at).replace(' ','T').replace(/Z$/,'')+'Z');
+    if(Number.isFinite(meetEnabled)&&createdAt>=meetEnabled&&!event){
+     // Deterministic Calendar event ID prevents duplicate invitations on retries.
+     const eventId='grd'+Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(r.id)).map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');
+     let meeting;
+     try{meeting=Calendar.Events.get('primary',eventId)}catch(e){if(!/404|not found/i.test(String(e)))throw e}
+     if(!meeting)meeting=Calendar.Events.insert({id:eventId,summary:tag,description:'Confirmed GRD Labs interview',start:{dateTime:start.toISOString()},end:{dateTime:end.toISOString()},attendees:[{email:r.email}],conferenceData:{createRequest:{requestId:eventId,conferenceSolutionKey:{type:'hangoutsMeet'}}},visibility:'private',guestsCanInviteOthers:false,guestsCanSeeOtherGuests:false},'primary',{conferenceDataVersion:1,sendUpdates:'all'});
+     sheet.getRange(1,15).setValue('Google Meet');
+     sheet.getRange(i+1,15).setValue(meeting.hangoutLink||'Conference provisioning — check Calendar');
+     sheet.getRange(i+1,12,1,2).setValues([[meeting.id,'Invited']]);
+     continue;
+    }
     if(!event)event=calendar.createEvent(tag,start,end,{description:'Private interview hold. https://grdlabs.in/admin'});
     event.removeAllReminders().addEmailReminder(1440).addPopupReminder(30);
     sheet.getRange(i+1,12,1,2).setValues([[event.getId(),'Scheduled']]);
