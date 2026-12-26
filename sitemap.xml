@@ -1,1 +1,13 @@
-<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://grdlabs.in/</loc></url><url><loc>https://grdlabs.in/resume</loc></url><url><loc>https://grdlabs.in/blog</loc></url></urlset>
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://grdlabs.in/</loc></url>
+  <url><loc>https://grdlabs.in/resume</loc></url>
+  <url><loc>https://grdlabs.in/blog</loc></url>
+  <url><loc>https://grdlabs.in/case-studies</loc></url>
+  <url><loc>https://grdlabs.in/service-cicd</loc></url>
+  <url><loc>https://grdlabs.in/service-cloud</loc></url>
+  <url><loc>https://grdlabs.in/service-kubernetes</loc></url>
+  <url><loc>https://grdlabs.in/service-mobile</loc></url>
+  <url><loc>https://grdlabs.in/service-reliability</loc></url>
+  <url><loc>https://grdlabs.in/service-security</loc></url>
+</urlset>
