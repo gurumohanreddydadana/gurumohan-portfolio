@@ -17,10 +17,11 @@ function pull(){
 function install(){
  pull();
  if(!props().getProperty('BOOK')){
-  const book=SpreadsheetApp.create('GRD Labs • Private enquiries');
+  const book=SpreadsheetApp.getActiveSpreadsheet();
+  if(!book||book.getSheets()[0].getName()!=='Leads')throw Error('Open Apps Script from the GRD Labs tracker');
   props().setProperty('BOOK',book.getId());
   const sheet=book.getSheets()[0];
-  sheet.appendRow(['ID','Received UTC','Type','Name','Email','Company','Details','Status','Requested UTC','Timezone','Alert sent','Calendar ID','Schedule']);
+  if(sheet.getRange('A1').getValue()!=='ID')throw Error('Missing tracker headers');
   sheet.setFrozenRows(1);
   sheet.getRange('A1:M1').setBackground('#10263a').setFontColor('#76e3d7').setFontWeight('bold');
   sheet.setColumnWidths(1,13,165);
