@@ -1,1 +1,26 @@
-<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://grdlabs.in/</loc></url><url><loc>https://grdlabs.in/resume</loc></url><url><loc>https://grdlabs.in/blog</loc></url></urlset>
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://grdlabs.in/</loc></url>
+  <url><loc>https://grdlabs.in/resume</loc></url>
+  <url><loc>https://grdlabs.in/blog</loc></url>
+  <url><loc>https://grdlabs.in/case-studies</loc></url>
+  <url><loc>https://grdlabs.in/service-cicd</loc></url>
+  <url><loc>https://grdlabs.in/service-cloud</loc></url>
+  <url><loc>https://grdlabs.in/service-kubernetes</loc></url>
+  <url><loc>https://grdlabs.in/service-mobile</loc></url>
+  <url><loc>https://grdlabs.in/service-reliability</loc></url>
+  <url><loc>https://grdlabs.in/service-security</loc></url>
+  <url><loc>https://grdlabs.in/service-devops-consulting</loc></url>
+  <url><loc>https://grdlabs.in/service-azure-devops</loc></url>
+  <url><loc>https://grdlabs.in/service-aws-devops</loc></url>
+  <url><loc>https://grdlabs.in/service-gcp-devops</loc></url>
+  <url><loc>https://grdlabs.in/service-terraform</loc></url>
+  <url><loc>https://grdlabs.in/service-android-cicd</loc></url>
+  <url><loc>https://grdlabs.in/service-ios-cicd</loc></url>
+  <url><loc>https://grdlabs.in/service-play-store-submission</loc></url>
+  <url><loc>https://grdlabs.in/service-app-store-submission</loc></url>
+  <url><loc>https://grdlabs.in/service-app-rejection-fix</loc></url>
+  <url><loc>https://grdlabs.in/service-ai-devops</loc></url>
+  <url><loc>https://grdlabs.in/service-startup-devops</loc></url>
+  <url><loc>https://grdlabs.in/service-freelance-devops</loc></url>
+</urlset>

@@ -1,0 +1,30 @@
+# GRD Labs
+
+> DevOps consulting, cloud infrastructure, Kubernetes, CI/CD and Android and iOS release automation.
+
+## Services
+- [cicd](https://grdlabs.in/service-cicd)
+- [cloud](https://grdlabs.in/service-cloud)
+- [kubernetes](https://grdlabs.in/service-kubernetes)
+- [mobile](https://grdlabs.in/service-mobile)
+- [reliability](https://grdlabs.in/service-reliability)
+- [security](https://grdlabs.in/service-security)
+
+- [devops consulting](https://grdlabs.in/service-devops-consulting)
+- [azure devops](https://grdlabs.in/service-azure-devops)
+- [aws devops](https://grdlabs.in/service-aws-devops)
+- [gcp devops](https://grdlabs.in/service-gcp-devops)
+- [terraform](https://grdlabs.in/service-terraform)
+- [android cicd](https://grdlabs.in/service-android-cicd)
+- [ios cicd](https://grdlabs.in/service-ios-cicd)
+- [play store submission](https://grdlabs.in/service-play-store-submission)
+- [app store submission](https://grdlabs.in/service-app-store-submission)
+- [app rejection fix](https://grdlabs.in/service-app-rejection-fix)
+- [ai devops](https://grdlabs.in/service-ai-devops)
+- [startup devops](https://grdlabs.in/service-startup-devops)
+- [freelance devops](https://grdlabs.in/service-freelance-devops)
+
+## Resources
+- [Technical articles](https://grdlabs.in/blog)
+- [Case studies](https://grdlabs.in/case-studies)
+- [Enquiries](https://grdlabs.in/#enquiries)
