@@ -57,28 +57,29 @@ $('status').textContent='Loading…';$('token').value='';load()};$('logout').onc
 
 function showTraffic(rows){
   const box=$('traffic'), table=document.createElement('table'), sources=new Map();
-  const counts={home:0,resume:0,blog:0};
+  const counts={home:0,resume:0,blog:0,services:0,"case-studies":0};
   for(const row of rows){
     const [page,source,event='view']=row.page.split(':');
-    if(!Object.hasOwn(counts,page))continue;
-    if(event==='view')counts[page]+=row.hits;
-    if(page!=='home'||!source)continue;
+    const group=page.startsWith('service-')?'services':page;
+    if(!Object.hasOwn(counts,group))continue;
+    if(event==='view')counts[group]+=row.hits;
+    if(!source)continue;
     if(!sources.has(source))sources.set(source,{view:0,enquiry:0,calendar:0});
     const s=sources.get(source);
     if(Object.hasOwn(s,event))s[event]+=row.hits;
   }
-  box.textContent='Last 30 UTC days · Home '+counts.home+' · Résumé '+counts.resume+' · Blog '+counts.blog;
+  box.textContent='Last 30 UTC days · Home '+counts.home+' · Résumé '+counts.resume+' · Blog '+counts.blog+' · Services '+counts.services+' · Case studies '+counts['case-studies'];
   const add=(values,tag='td')=>{
     const tr=table.insertRow();
     for(const v of values){
       const el=document.createElement(tag);el.textContent=v;el.style.padding='8px';tr.append(el);
     }
   };
-  add(['Home source','Views','Enquiries','Enquiry rate','Calendar clicks'],'th');
+  add(['Source','Page views','Enquiries','Enquiries / view','Calendar clicks'],'th');
   for(const [name,s] of [...sources].sort((a,b)=>b[1].view-a[1].view)){
     add([name,s.view,s.enquiry,s.view?(100*s.enquiry/s.view).toFixed(1)+'%':'—',s.calendar]);
   }
   const note=document.createElement('small');
-  note.textContent='Since tracking began, within this period. Each action counts once per page load. Calendar clicks are not confirmed bookings. Direct includes unknown sources.';
+  note.textContent='Source uses a recognized campaign or referrer, carried across internal links for 30 minutes per tab. Views include repeat visits. Each action counts once per page load. Calendar clicks are not confirmed bookings. Direct includes visits with no referrer.';
   box.append(table,note);
 }

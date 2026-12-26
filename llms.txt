@@ -1,30 +1,30 @@
 # GRD Labs
 
-> DevOps consulting, cloud infrastructure, Kubernetes, CI/CD and Android and iOS release automation.
+> Gurumohan Reddy Dadana offers remote DevOps consulting, CI/CD troubleshooting, Android and iOS release support and store submission preparation. Apple and Google make review decisions.
 
 ## Services
-- [cicd](https://grdlabs.in/service-cicd)
-- [cloud](https://grdlabs.in/service-cloud)
-- [kubernetes](https://grdlabs.in/service-kubernetes)
-- [mobile](https://grdlabs.in/service-mobile)
-- [reliability](https://grdlabs.in/service-reliability)
-- [security](https://grdlabs.in/service-security)
-
-- [devops consulting](https://grdlabs.in/service-devops-consulting)
-- [azure devops](https://grdlabs.in/service-azure-devops)
-- [aws devops](https://grdlabs.in/service-aws-devops)
-- [gcp devops](https://grdlabs.in/service-gcp-devops)
-- [terraform](https://grdlabs.in/service-terraform)
-- [android cicd](https://grdlabs.in/service-android-cicd)
-- [ios cicd](https://grdlabs.in/service-ios-cicd)
-- [play store submission](https://grdlabs.in/service-play-store-submission)
-- [app store submission](https://grdlabs.in/service-app-store-submission)
-- [app rejection fix](https://grdlabs.in/service-app-rejection-fix)
-- [ai devops](https://grdlabs.in/service-ai-devops)
-- [startup devops](https://grdlabs.in/service-startup-devops)
-- [freelance devops](https://grdlabs.in/service-freelance-devops)
+- [CI/CD optimization](https://grdlabs.in/service-cicd): Reusable Azure DevOps and GitHub Actions pipelines, caching, parallel tests and release gates.
+- [Cloud infrastructure](https://grdlabs.in/service-cloud): Azure-first landing zones, Terraform modules, networking and environment provisioning.
+- [Kubernetes & GitOps](https://grdlabs.in/service-kubernetes): AKS, Helm, rollout strategies, Argo CD and troubleshooting.
+- [Mobile DevOps](https://grdlabs.in/service-mobile): Android and iOS build, signing and release automation.
+- [Reliability consulting](https://grdlabs.in/service-reliability): Monitoring, incident investigation, runbooks and operational improvements.
+- [DevSecOps](https://grdlabs.in/service-security): Secret management, least privilege, dependency scanning and security gates.
+- [DevOps consulting](https://grdlabs.in/service-devops-consulting): Review the path from commit to production and identify where releases stall.
+- [Azure DevOps consulting](https://grdlabs.in/service-azure-devops): Build reusable Azure Pipelines for applications and infrastructure.
+- [AWS DevOps support](https://grdlabs.in/service-aws-devops): Review how your team provisions AWS resources and ships changes.
+- [GCP DevOps support](https://grdlabs.in/service-gcp-devops): Plan a repeatable release process for Google Cloud workloads.
+- [Terraform automation](https://grdlabs.in/service-terraform): Make infrastructure changes reviewable before deployment.
+- [Android CI/CD automation](https://grdlabs.in/service-android-cicd): Automate Gradle tests, signing and Android App Bundle delivery.
+- [iOS CI/CD automation](https://grdlabs.in/service-ios-cicd): Automate Xcode archives and TestFlight delivery for iOS releases.
+- [Google Play Store submission](https://grdlabs.in/service-play-store-submission): Prepare an Android release for submission through Play Console.
+- [Apple App Store submission](https://grdlabs.in/service-app-store-submission): Prepare the iOS build and reviewer instructions in App Store Connect.
+- [App rejection resolution](https://grdlabs.in/service-app-rejection-fix): Investigate feedback from Google Play or Apple and prepare a corrected submission.
+- [AI-assisted DevOps](https://grdlabs.in/service-ai-devops): Use AI to summarize pipeline failures with an engineer reviewing each recommendation.
+- [Startup DevOps support](https://grdlabs.in/service-startup-devops): Set up a release process a small team can operate and afford.
+- [Freelance DevOps engineering](https://grdlabs.in/service-freelance-devops): Define a remote engineering project with clear acceptance criteria.
 
 ## Resources
-- [Technical articles](https://grdlabs.in/blog)
-- [Case studies](https://grdlabs.in/case-studies)
-- [Enquiries](https://grdlabs.in/#enquiries)
+- [20 technical field notes](https://grdlabs.in/blog)
+- [Engineering case studies](https://grdlabs.in/case-studies)
+- [Professional background](https://grdlabs.in/resume)
+- [Project enquiries](https://grdlabs.in/#enquiries)
