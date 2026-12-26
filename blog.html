@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevOps field notes | Azure Pipelines and AKS | GRD Labs</title>
+<meta name="description" content="Diagnose slow Azure Pipelines and troubleshoot a Kubernetes rollout with no ready endpoints. Practical DevOps notes by Gurumohan Reddy Dadana.">
+<link rel="canonical" href="https://grdlabs.in/blog">
+<script defer src="/views.js?v=2"></script>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:770px;background:#0a1421;color:#d4e2ee;font:17px/1.7 system-ui;padding:4vw 6vw 80px}a,small{color:#62e5cd}nav{display:flex;justify-content:space-between}h1,h2{color:white;line-height:1.15;letter-spacing:-.04em}h1{font-size:clamp(40px,7vw,70px);margin-bottom:.3em}h2{font-size:32px}article{border-top:1px solid #335166;margin-top:48px;padding-top:32px}pre{background:#13283b;overflow:auto;padding:18px;border-radius:10px;font-size:14px}code{color:#a6e5ff}small{letter-spacing:.12em}
+</style></head><body>
+<nav><a href="/">GRD LABS</a><a href="/#enquiries">Discuss a project ↗</a></nav>
+<main><h1>DevOps field notes</h1><p>Gurumohan Reddy Dadana · Cloud &amp; platform engineering</p>
+<a href="#pipelines">Azure Pipelines performance</a> · <a href="#aks">AKS troubleshooting</a>
+<article id="pipelines"><small>01 / AZURE DEVOPS</small><h2>Where did the 45 minutes go?</h2>
+<p>Before changing your pipeline, compare three runs of the same branch. Separate queue time, agent setup, dependency downloads, tests, image builds and approvals. The longest path through the jobs tells you which change will shorten delivery.</p>
+<p>Suppose a build takes 15 minutes, unit tests take 12, static analysis takes 8 and packaging takes 10. Running the two checks in parallel after the build brings the total from 45 to 37 minutes, assuming two available agents and no transfer overhead.</p>
+<pre><code>jobs:
+- job: Build
+  steps:
+  - script: ./ci/build.sh
+- job: Tests
+  dependsOn: Build
+  steps:
+  - script: ./ci/test.sh
+- job: Analysis
+  dependsOn: Build
+  steps:
+  - script: ./ci/analyze.sh
+- job: Package
+  dependsOn: [Tests, Analysis]
+  steps:
+  - script: ./ci/package.sh</code></pre>
+<p>This example assumes repository scripts that handle their inputs. Jobs may run on separate agents. Publish the build output once and download it in dependent jobs if they need it. Compare the median duration before and after the change, including artifact transfer time.</p></article>
+<article id="aks"><small>02 / KUBERNETES</small><h2>AKS rollout stalled? Check the service endpoints first</h2>
+<p>When an ingress returns 503 after deployment, start with the path from the Service to the pods. Here the namespace is <code>clinic-a</code> and the Service is <code>billing</code>.</p>
+<pre><code>kubectl -n clinic-a describe service billing
+kubectl -n clinic-a get endpointslices \
+  -l kubernetes.io/service-name=billing -o yaml
+kubectl -n clinic-a get pods --show-labels
+kubectl -n clinic-a describe deployment billing</code></pre>
+<p>If no pods match the Service selector, compare its labels with the new pod template. If endpoints exist but readiness is false, inspect pod events and the readiness probe path and port. A running container can still be unavailable for traffic.</p>
+<p>If endpoints are ready, compare the Service target port with the application listener and check the ingress backend. After correcting the manifest in source control, verify the rollout, the ready endpoint count and the original request through ingress.</p></article></main>
+<footer><a href="/#study-desk">Explore the DevOps Study Desk →</a></footer></body></html>

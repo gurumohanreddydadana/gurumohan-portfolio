@@ -24,7 +24,7 @@ async function load(){
   const data=await api();
   if(!token||token!==active)return;
   records=data;$('controls').hidden=false;render();
-  fetch('/api/admin/leads?views=1',{headers:{Authorization:'Bearer '+active},cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(v=>{if(token===active)$('traffic').textContent='Page views · last 30 UTC days　'+['home','resume'].map(p=>p+' '+v.filter(x=>x.page===p).reduce((n,x)=>n+x.hits,0)).join('　/　')}).catch(()=>{if(token===active)$('traffic').textContent='Page views unavailable'});
+  fetch('/api/admin/leads?views=1',{headers:{Authorization:'Bearer '+active},cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(v=>{if(token===active)showTraffic(v)}).catch(()=>{if(token===active)$('traffic').textContent='Page views unavailable'});
  }catch(e){if(!token||token===active){clearData();$('status').textContent=e.message}}
 }
 function priority(r){if(r.status==='closed')return -1;if(Number.isInteger(r.ai_score)&&r.ai_score>=0&&r.ai_score<=100)return r.ai_score;const d=String(r.details||'');const skills=(d.match(/\b(azure|aks|kubernetes|terraform|devops|gitops|cicd|ci\/cd|sre|aws|gcp|helm|argocd)\b/gi)||[]);return Math.min(100,20+new Set(skills.map(s=>s.toLowerCase())).size*10+(r.kind==='interview'?25:0)+(r.company?10:0)+(d.length>=150?10:0));}
@@ -54,3 +54,31 @@ $('load').onclick=()=>{const value=$('token').value.trim();
 if(!value&&!token){$('status').textContent='Enter your admin token first.';return}
 if(value){clearData();token=value;}
 $('status').textContent='Loading…';$('token').value='';load()};$('logout').onclick=()=>{token='';$('token').value='';clearData();$('status').textContent='Signed out'};
+
+function showTraffic(rows){
+  const box=$('traffic'), table=document.createElement('table'), sources=new Map();
+  const counts={home:0,resume:0,blog:0};
+  for(const row of rows){
+    const [page,source,event='view']=row.page.split(':');
+    if(!Object.hasOwn(counts,page))continue;
+    if(event==='view')counts[page]+=row.hits;
+    if(page!=='home'||!source)continue;
+    if(!sources.has(source))sources.set(source,{view:0,enquiry:0,calendar:0});
+    const s=sources.get(source);
+    if(Object.hasOwn(s,event))s[event]+=row.hits;
+  }
+  box.textContent='Last 30 UTC days · Home '+counts.home+' · Résumé '+counts.resume+' · Blog '+counts.blog;
+  const add=(values,tag='td')=>{
+    const tr=table.insertRow();
+    for(const v of values){
+      const el=document.createElement(tag);el.textContent=v;el.style.padding='8px';tr.append(el);
+    }
+  };
+  add(['Home source','Views','Enquiries','Enquiry rate','Calendar clicks'],'th');
+  for(const [name,s] of [...sources].sort((a,b)=>b[1].view-a[1].view)){
+    add([name,s.view,s.enquiry,s.view?(100*s.enquiry/s.view).toFixed(1)+'%':'—',s.calendar]);
+  }
+  const note=document.createElement('small');
+  note.textContent='Since tracking began, within this period. Each action counts once per page load. Calendar clicks are not confirmed bookings. Direct includes unknown sources.';
+  box.append(table,note);
+}
