@@ -7,3 +7,7 @@ mkdir -p public/assets
 cp assets/gurumohan-headshot.webp public/assets/
 
 cp favicon.ico apple-touch-icon.png public/
+
+# Keep missing discovery documents from falling back to the homepage.
+mkdir -p public/.well-known
+cp .well-known/404.html public/.well-known/
