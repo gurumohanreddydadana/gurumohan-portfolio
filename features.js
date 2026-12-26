@@ -2,7 +2,25 @@
 const $=id=>document.getElementById(id), picker=$('language');
 try{const l=localStorage.getItem('grd-lang');if(['en','te','hi'].includes(l))picker.value=l}catch{}
 const t=window.grdText=(en,te,hi)=>[en,te,hi][picker.selectedIndex]||en;
-const phrases=`My background spans system administration, enterprise cloud delivery, infrastructure as code, container orchestration and mobile release engineering. I also build and publish independent apps and games.|సిస్టమ్ అడ్మినిస్ట్రేషన్, క్లౌడ్, ఇన్‌ఫ్రాస్ట్రక్చర్ యాజ్ కోడ్, కంటైనర్లు, మొబైల్ విడుదలలపై పనిచేశాను. సొంత యాప్‌లు, గేమ్‌లు కూడా ప్రచురిస్తాను.|मैंने सिस्टम प्रशासन, एंटरप्राइज़ क्लाउड, इंफ्रास्ट्रक्चर ऐज़ कोड, कंटेनर और मोबाइल रिलीज़ पर काम किया है। मैं अपने ऐप और गेम भी प्रकाशित करता हूँ।
+const phrases=`Project quotation|ప్రాజెక్ట్ ధర ప్రతిపాదన|प्रोजेक्ट का कोटेशन
+Service required|కావాల్సిన సేవ|आवश्यक सेवा
+Choose a service|సేవ ఎంచుకోండి|सेवा चुनें
+Cloud infrastructure|క్లౌడ్ మౌలిక వసతులు|क्लाउड इन्फ्रास्ट्रक्चर
+DevOps consulting|DevOps సలహా|DevOps परामर्श
+Mobile CI/CD|మొబైల్ CI/CD|मोबाइल CI/CD
+Store submission|స్టోర్ సమర్పణ|स्टोर सबमिशन
+Other project|ఇతర ప్రాజెక్ట్|अन्य प्रोजेक्ट
+Desired start|పని ప్రారంభం|काम कब शुरू हो
+Flexible|వీలును బట్టి|लचीला
+Within 7 days|7 రోజుల్లో|7 दिनों में
+Within 30 days|30 రోజుల్లో|30 दिनों में
+Project budget (USD)|ప్రాజెక్ట్ బడ్జెట్ (USD)|प्रोजेक्ट बजट (USD)
+To discuss|చర్చించాలి|बात करके तय करें
+Under $500|$500 కంటే తక్కువ|$500 से कम
+$5,000 or more|$5,000 లేదా ఎక్కువ|$5,000 या अधिक
+Expected delivery or milestones|గడువు లేదా పని దశలు|डिलीवरी या पड़ाव
+Describe deliverables, constraints and success criteria below. A quotation follows review.|పని ఫలితాలు, పరిమితులు, విజయ ప్రమాణాలు క్రింద రాయండి. సమీక్ష తర్వాత ధర ప్రతిపాదిస్తాం.|नीचे अपेक्षित परिणाम, सीमाएँ और सफलता के मानदंड लिखें। समीक्षा के बाद कोटेशन तैयार होगा।
+My background spans system administration, enterprise cloud delivery, infrastructure as code, container orchestration and mobile release engineering. I also build and publish independent apps and games.|సిస్టమ్ అడ్మినిస్ట్రేషన్, క్లౌడ్, ఇన్‌ఫ్రాస్ట్రక్చర్ యాజ్ కోడ్, కంటైనర్లు, మొబైల్ విడుదలలపై పనిచేశాను. సొంత యాప్‌లు, గేమ్‌లు కూడా ప్రచురిస్తాను.|मैंने सिस्टम प्रशासन, एंटरप्राइज़ क्लाउड, इंफ्रास्ट्रक्चर ऐज़ कोड, कंटेनर और मोबाइल रिलीज़ पर काम किया है। मैं अपने ऐप और गेम भी प्रकाशित करता हूँ।
 Cloud & infrastructure|క్లౌడ్ సేవలు|क्लाउड सेवाएँ
 Delivery & reliability|డెలివరీ మరియు విశ్వసనీయత|डिलीवरी और विश्वसनीयता
 Credentials|అర్హతలు|योग्यताएँ
