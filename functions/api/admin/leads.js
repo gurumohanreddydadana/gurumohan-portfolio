@@ -1,7 +1,11 @@
 export async function onRequest({request,env}) {
  const out=(x,status=200)=>Response.json(x,{status,headers:{'Cache-Control':'no-store'}});
  if(!env.ADMIN_TOKEN?.trim() || env.ADMIN_TOKEN.trim()!==env.ADMIN_TOKEN) return out({error:'admin_config'},503);
- if(request.headers.get('Authorization')!==`Bearer ${env.ADMIN_TOKEN}`) return out({error:'Unauthorized'},401);
+ const header=request.headers.get('Authorization');
+ if(!header)return out({error:'missing_authorization'},401);
+ const match=/^Bearer +([^\s]+)$/i.exec(header);
+ if(!match)return out({error:'invalid_bearer_format'},401);
+ if(match[1]!==env.ADMIN_TOKEN)return out({error:'token_mismatch'},401);
  if(request.method==='GET') return out((await env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC LIMIT 500').all()).results);
  if(request.method!=='POST')return out({error:'Method not allowed'},405);
  try {const b=await request.json(); if(!['pending','confirmed','closed'].includes(b.status)||typeof b.id!=='string')return out({error:'Invalid update'},400);

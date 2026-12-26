@@ -2,7 +2,13 @@ const $=id=>document.getElementById(id);let token='';async function api(body){co
  const data=await r.json().catch(()=>({}));
  if(data.error==='admin_config'||r.status===401){
  token='';$('list').replaceChildren();
- throw Error(data.error==='admin_config'?'Admin secret missing or has surrounding spaces. Check ADMIN_TOKEN and redeploy.':'Token rejected (401). Check the token for this production deployment.');
+ const reasons={
+   admin_config:'Check the production ADMIN_TOKEN for a missing value or surrounding spaces, then redeploy.',
+   missing_authorization:'The API received no Authorization header. Check redirects and Cloudflare header rules.',
+   invalid_bearer_format:'Paste only the raw token, without quotes or the Bearer prefix.',
+   token_mismatch:'The token reached the API but does not match this deployment. Check the production ADMIN_TOKEN and deployment date.'
+ };
+ throw Error(reasons[data.error] || 'Access denied (401). Check the deployed API version and Cloudflare Access settings.');
  }
 }
 if(!r.ok)throw Error('Request failed: '+r.status);return r.json()}
