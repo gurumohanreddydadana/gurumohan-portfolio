@@ -5,3 +5,5 @@ cp index.html resume.html admin.html assistant.css assistant.js leads.js admin.j
 
 mkdir -p public/assets
 cp assets/gurumohan-headshot.webp public/assets/
+
+cp favicon.ico apple-touch-icon.png public/
