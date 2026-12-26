@@ -55,6 +55,16 @@ function syncLeads(){
      MailApp.sendEmail(OWNER,'GRD Labs • '+r.kind+' enquiry','Review '+r.id+' at https://grdlabs.in/admin');
      sheet.getRange(i+1,11).setValue(new Date());
     }
+    // Opt in after testing with an address you control. Never acknowledge historical leads.
+    const enabledAt=Date.parse(props().getProperty('ACK_ENABLED_AT')||'');
+    const created=Date.parse(String(r.created_at).replace(' ','T')+'Z');
+    if(Number.isFinite(enabledAt)&&created>=enabledAt&&!old[13]&&r.status==='pending'){
+     sheet.getRange(1,14).setValue('Acknowledgement');
+     sheet.getRange(i+1,14).setValue('Sending — review manually if interrupted');
+     SpreadsheetApp.flush();
+     MailApp.sendEmail(r.email,'GRD Labs | Enquiry received','Thank you for contacting GRD Labs. Your enquiry has been received and will be reviewed. This is not a confirmed appointment. Reference: '+r.id);
+     sheet.getRange(i+1,14).setValue(new Date());
+    }
     if(r.kind!=='interview')continue;
     const start=new Date(r.preferred_time),end=new Date(start.getTime()+3600000);
     if(!(start.getTime()>Date.now()))continue;
