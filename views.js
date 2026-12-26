@@ -1,3 +1,4 @@
+document.getElementById('print-resume')?.addEventListener('click',()=>window.print());
 (() => {
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
   const page = location.pathname.startsWith('/resume') ? 'resume' :
@@ -15,7 +16,7 @@
     if (sent.has(event)) return;
     sent.add(event);
     fetch('/api/views',{method:'POST',headers:{'X-Page':page,'X-Source':source,'X-Event':event},
-      credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
+      credentials:'omit',mode:'same-origin',referrerPolicy:'origin',keepalive:true}).catch(()=>{});
   }
   track('view');
   if (page !== 'home') return;

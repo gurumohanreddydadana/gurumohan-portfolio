@@ -14,10 +14,10 @@ const lang=document.getElementById('language'),tr=window.grdText;
 const locale=()=>({en:'en-IN',te:'te-IN',hi:'hi-IN'})[lang.value];
 const mic=$('#ga-mic'),read=$('#ga-read'),notice=$('#voice-status');
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-let listening=null,lastAnswer='',speaking=false;
+let playback=null,listening=null,lastAnswer='',speaking=false;
 function stopVoice(){
  if(listening){const active=listening;listening=null;active.abort()}
- if(speaking)window.speechSynthesis.cancel();
+ playback=null;if(speaking)window.speechSynthesis.cancel();
  speaking=false;notice.textContent='';labels();
 }
 function labels(){
@@ -31,7 +31,7 @@ function labels(){
 }
 mic.onclick=()=>{
  const wasListening=!!listening;stopVoice();if(wasListening)return;
- const rec=listening=new Recognition();rec.lang=locale();rec.interimResults=false;
+ let rec;try{rec=listening=new Recognition()}catch{notice.textContent=tr("Voice unavailable. Type instead.","టైప్ చేయండి.","टाइप करें।");return}rec.lang=locale();rec.interimResults=false;
  const fail=()=>{notice.textContent=tr('Could not hear you. Check microphone access or type.','మైక్ అనుమతి చూడండి లేదా టైప్ చేయండి.','माइक की अनुमति जाँचें या टाइप करें।');listening=null;labels()};
  rec.onresult=e=>{if(listening!==rec)return;input.value=(input.value+' '+e.results[0][0].transcript).trim().slice(0,500);input.focus()};
  rec.onerror=()=>{if(listening===rec)fail()};
@@ -40,11 +40,12 @@ mic.onclick=()=>{
 };
 read.onclick=()=>{
  const wasSpeaking=speaking;stopVoice();if(wasSpeaking||!lastAnswer)return;
- const utterance=new SpeechSynthesisUtterance(lastAnswer);
- utterance.lang=locale();speaking=true;labels();
- utterance.onend=()=>{speaking=false;labels()};
- utterance.onerror=()=>{if(speaking)notice.textContent=tr('Audio unavailable','ఆడియో అందుబాటులో లేదు','आवाज़ उपलब्ध नहीं है');speaking=false;labels()};
- window.speechSynthesis.speak(utterance);
+ const utterance=playback=new SpeechSynthesisUtterance(lastAnswer);
+ utterance.lang=locale();
+ const voice=window.speechSynthesis.getVoices().find(v=>v.lang.replace("_","-").toLowerCase()===locale().toLowerCase());if(voice)utterance.voice=voice;speaking=true;labels();
+ utterance.onend=()=>{if(playback!==utterance)return;speaking=false;labels()};
+ utterance.onerror=()=>{if(playback!==utterance)return;if(speaking)notice.textContent=tr('Audio unavailable','ఆడియో అందుబాటులో లేదు','आवाज़ उपलब्ध नहीं है');speaking=false;labels()};
+ try{window.speechSynthesis.speak(utterance)}catch{utterance.onerror()}
 };
 lang.addEventListener('change',()=>{lastAnswer='';stopVoice()});
 window.addEventListener('pagehide',stopVoice);

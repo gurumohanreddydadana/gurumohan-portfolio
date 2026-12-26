@@ -5,10 +5,10 @@ export async function onRequestPost({request,env}) {
  if(!env.AI) return reply({error:'AI binding unavailable'},503);
  try {
  const raw=await request.text(); if(raw.length>12000)return reply({error:'Request too large'},413);
- const body=JSON.parse(raw); if(!Array.isArray(body.messages)||!body.messages.length||body.messages.length>9)return reply({error:'Invalid messages'},400);
+ const body=JSON.parse(raw); if(!Array.isArray(body?.messages)||body.messages.some(m=>!m||typeof m!=='object')||!body.messages.length||body.messages.length>9)return reply({error:'Invalid messages'},400);
  const messages=body.messages.map(m=>({role:m.role,content:m.content}));
  if(messages.some(m=>!['user','assistant'].includes(m.role)||typeof m.content!=='string'||m.content.length>1500)||messages.at(-1).role!=='user')return reply({error:'Invalid messages'},400);
- const language=({te:'Telugu',hi:'Hindi',en:'English'})[body.language]||'the visitor’s language';
+ const language=body.language==='hi'?'Hindi':body.language==='te'?'Telugu':body.language==='en'?'English':'the visitor’s language';
  const result=await env.AI.run('@cf/google/gemma-4-26b-a4b-it',{
    messages:[{role:'system',content:PROFILE+' Reply in '+language+'. Use plain text in at most 80 words.'},...messages],
    max_tokens:1400,chat_template_kwargs:{enable_thinking:false},temperature:0.3
