@@ -8,8 +8,13 @@ export async function onRequestPost({request,env}) {
  const body=JSON.parse(raw); if(!Array.isArray(body.messages)||!body.messages.length||body.messages.length>9)return reply({error:'Invalid messages'},400);
  const messages=body.messages.map(m=>({role:m.role,content:m.content}));
  if(messages.some(m=>!['user','assistant'].includes(m.role)||typeof m.content!=='string'||m.content.length>1500)||messages.at(-1).role!=='user')return reply({error:'Invalid messages'},400);
- const result=await env.AI.run((env.AI_MODEL && env.AI_MODEL!=='@cf/meta/llama-3.1-8b-instruct'?env.AI_MODEL:'@cf/meta/llama-3.1-8b-instruct-fast'),{messages:[{role:'system',content:PROFILE},...messages],max_tokens:350,temperature:0.3});
- if(typeof result.response!=='string'||!result.response.trim())return reply({error:'No response'},502);
- return reply({answer:result.response});
+ const language=({te:'Telugu',hi:'Hindi',en:'English'})[body.language]||'the visitor’s language';
+ const result=await env.AI.run('@cf/google/gemma-4-26b-a4b-it',{
+   messages:[{role:'system',content:PROFILE+' Reply in '+language+'. Use plain text in at most 80 words.'},...messages],
+   max_tokens:1400,chat_template_kwargs:{enable_thinking:false},temperature:0.3
+ });
+ const answer=result?.choices?.[0]?.message?.content ?? result?.response;
+ if(typeof answer!=='string'||!answer.trim())return reply({error:'No response'},502);
+ return reply({answer:answer.trim()});
  }catch{return reply({error:'AI temporarily unavailable'},503);}
 }

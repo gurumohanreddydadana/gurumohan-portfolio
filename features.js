@@ -1,0 +1,112 @@
+(()=>{
+const $=id=>document.getElementById(id), picker=$('language');
+try{const l=localStorage.getItem('grd-lang');if(['en','te','hi'].includes(l))picker.value=l}catch{}
+const t=window.grdText=(en,te,hi)=>[en,te,hi][picker.selectedIndex]||en;
+const phrases=`About|పరిచయం|परिचय
+Experience|అనుభవం|अनुभव
+Services|సేవలు|सेवाएँ
+Projects|ప్రాజెక్టులు|प्रोजेक्ट
+Readiness|సన్నద్ధత|तैयारी
+Apps|యాప్‌లు|ऐप्स
+Study Desk|అధ్యయనం|अध्ययन
+Blog|బ్లాగ్|ब्लॉग
+Contact|సంప్రదించండి|संपर्क
+For businesses|వ్యాపారాల కోసం|व्यवसायों के लिए
+For recruiters|రిక్రూటర్ల కోసం|भर्तीकर्ताओं के लिए
+DevOps & Cloud Infrastructure|DevOps & క్లౌడ్ మౌలిక సదుపాయాలు|DevOps और क्लाउड इंफ्रास्ट्रक्चर
+for growing tech teams|వృద్ధి చెందుతున్న టెక్ బృందాల కోసం|बढ़ती तकनीकी टीमों के लिए
+DevOps & Platform Engineer|DevOps & ప్లాట్‌ఫారమ్ ఇంజనీర్|DevOps और प्लेटफ़ॉर्म इंजीनियर
+Discuss a job opportunity|ఉద్యోగం గురించి మాట్లాడండి|नौकरी पर बात करें
+Discuss your infrastructure|మీ క్లౌడ్ అవసరాలు చర్చించండి|क्लाउड ज़रूरतों पर चर्चा करें
+Explore my work|నా పని చూడండి|मेरा काम देखें
+View résumé|రెజ్యూమే చూడండి|रिज़्यूमे देखें
+Years in IT|ఐటీలో సంవత్సరాలు|आईटी में वर्ष
+Years in DevOps|DevOpsలో సంవత్సరాలు|DevOps में वर्ष
+Engineering with a product mindset.|ఉత్పత్తిపై దృష్టితో ఇంజనీరింగ్|उत्पाद केंद्रित इंजीनियरिंग
+Building reliable platforms at scale.|పెద్ద స్థాయిలో నమ్మదగిన ప్లాట్‌ఫారమ్‌లు|बड़े पैमाने पर भरोसेमंद प्लेटफ़ॉर्म
+How I can help your team|మీ బృందానికి నా సేవలు|आपकी टीम के लिए मेरी सेवाएँ
+Technology toolkit|సాంకేతిక సాధనాలు|तकनीकी उपकरण
+From commit to production|కోడ్ నుంచి ప్రొడక్షన్ వరకు|कोड से प्रोडक्शन तक
+Run pipeline simulation|పైప్‌లైన్ డెమో చూడండి|पाइपलाइन डेमो चलाएँ
+Startup infrastructure readiness|స్టార్టప్ మౌలిక సదుపాయాల అంచనా|स्टार्टअप इंफ्रास्ट्रक्चर की तैयारी
+Reset|మళ్లీ ప్రారంభించండి|फिर शुरू करें
+Discuss improvements|మెరుగుదలలు చర్చించండి|सुधार पर चर्चा करें
+Engineering & product projects|ఇంజనీరింగ్ ప్రాజెక్టులు|इंजीनियरिंग प्रोजेक्ट
+Apps & games|యాప్‌లు & ఆటలు|ऐप्स और गेम
+Let's build something reliable.|కలిసి నిర్మిద్దాం|मिलकर कुछ भरोसेमंद बनाएँ
+Start a conversation|సంభాషణ ప్రారంభించండి|बातचीत शुरू करें
+Book a 30-minute Google Meet|30 నిమిషాల Google Meet బుక్ చేయండి|30 मिनट की Google Meet बुक करें
+Request a call|కాల్ కోరండి|कॉल का अनुरोध करें
+Get a quote|ధర అంచనా పొందండి|लागत पूछें
+Enquiry type|విచారణ రకం|संपर्क का कारण
+Recruitment opportunity|ఉద్యోగ అవకాశం|नौकरी का अवसर
+Freelance project|ఫ్రీలాన్స్ ప్రాజెక్ట్|फ्रीलांस प्रोजेक्ट
+Interview request|ఇంటర్వ్యూ అభ్యర్థన|इंटरव्यू अनुरोध
+Name|పేరు|नाम
+Work email|ఆఫీస్ ఇమెయిల్|कार्यस्थल का ईमेल
+Company|కంపెనీ|कंपनी
+Job description or project requirements|ఉద్యోగ వివరాలు లేదా ప్రాజెక్ట్ అవసరాలు|नौकरी का विवरण या प्रोजेक्ट की ज़रूरतें
+Preferred interview time (your local time)|ఇంటర్వ్యూ సమయం (మీ స్థానిక సమయం)|इंटरव्यू का समय (आपका स्थानीय समय)
+Submit enquiry|విచారణ పంపండి|अनुरोध भेजें
+I agree that Guru may store these details in Cloudflare and Google Workspace and contact me about this enquiry. Please do not submit confidential information.|ఈ వివరాలను Cloudflare, Google Workspaceలో నిల్వ చేసి ఈ విచారణపై నన్ను సంప్రదించడానికి గురుకు అనుమతిస్తున్నాను. రహస్య సమాచారం పంపవద్దు.|मैं गुरु को ये विवरण Cloudflare और Google Workspace में रखने और इस अनुरोध के बारे में मुझसे संपर्क करने की अनुमति देता/देती हूँ। गोपनीय जानकारी न भेजें।
+Recruiter & client tools|రిక్రూటర్లు, క్లయింట్ల సాధనాలు|भर्तीकर्ताओं और ग्राहकों के उपकरण
+✦ Ask Guru AI|✦ Guru AIని అడగండి|✦ Guru AI से पूछें
+Send|పంపండి|भेजें
+Hire Guru|గురును నియమించుకోండి|गुरु को नियुक्त करें
+Hello! I can help you explore Guru’s professional background, services and projects. What would you like to know?|నమస్కారం! గురు అనుభవం, సేవలు లేదా ప్రాజెక్టుల గురించి అడగండి.|नमस्ते! गुरु के अनुभव, सेवाओं या प्रोजेक्ट के बारे में पूछें।`.split('\n').map(x=>x.split('|'));
+const hero=document.querySelector('.hero p');
+phrases.push([hero.textContent,'హైదరాబాద్‌కు చెందిన DevOps ఇంజనీర్‌ను. Azure, Kubernetes, CI/CD, AI ప్లాట్‌ఫారమ్‌లు, మొబైల్ యాప్‌లపై పనిచేస్తాను.','मैं हैदराबाद में DevOps इंजीनियर हूँ। Azure, Kubernetes, CI/CD, AI प्लेटफ़ॉर्म और मोबाइल ऐप पर काम करता हूँ।']);
+const dictionary=new Map(phrases.map(row=>[row[0],row])), originals=new WeakMap();
+const translate=window.grdTranslate=()=>{
+ document.documentElement.lang=picker.value;
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(walker.nextNode()){
+  const node=walker.currentNode;
+  if(node.parentElement.closest('script,style,#language,.ga-user,#lead-status'))continue;
+  const row=originals.get(node)||dictionary.get(node.data.trim());
+  if(row){originals.set(node,row);node.data=t(...row)}
+ }
+};
+const controls=[
+ ['Can you restore a recent backup?','తాజా బ్యాకప్ పునరుద్ధరించగలరా?','क्या हाल का बैकअप बहाल कर सकते हैं?','Test a restore and record the recovery time.','రికవరీ సమయాన్ని పరీక్షించి నమోదు చేయండి.','बैकअप बहाल करके समय दर्ज करें।'],
+ ['Are secrets outside source code?','రహస్య కీలు కోడ్‌కు బయట ఉన్నాయా?','क्या गुप्त कुंजियाँ कोड से अलग हैं?','Use a secret manager and rotate exposed keys.','సీక్రెట్ మేనేజర్ వాడి బయటపడిన కీలను మార్చండి.','सीक्रेट मैनेजर अपनाएँ और उजागर कुंजियाँ बदलें।'],
+ ['Is production access role-based?','ప్రొడక్షన్ అనుమతులు పాత్రల ఆధారంగా ఉన్నాయా?','क्या प्रोडक्शन की अनुमति भूमिका पर आधारित है?','Review roles and remove excess privileges.','అదనపు అనుమతులు తొలగించండి.','अतिरिक्त अधिकार हटाएँ।'],
+ ['Have you rehearsed rollback?','రోల్‌బ్యాక్ పరీక్షించారా?','क्या रोलबैक का अभ्यास किया है?','Rehearse reverting a release in staging.','స్టేజింగ్‌లో రోల్‌బ్యాక్ పరీక్షించండి.','स्टेजिंग में पिछला रिलीज़ बहाल करें।'],
+ ['Do alerts reach an owner?','అలర్ట్‌లు బాధ్యులకు చేరతాయా?','क्या अलर्ट ज़िम्मेदार व्यक्ति तक पहुँचते हैं?','Test a service outage alert with the on-call owner.','ఆన్‌కాల్ బృందంతో అలర్ట్ పరీక్షించండి.','ऑन-कॉल टीम के साथ अलर्ट जाँचें।'],
+ ['Do automated tests gate releases?','రిలీజ్ ముందు ఆటోమేటెడ్ టెస్టులు తప్పనిసరా?','क्या रिलीज़ से पहले टेस्ट अनिवार्य हैं?','Require passing tests before deployment.','టెస్టులు పాసైతేనే విడుదల చేయండి.','टेस्ट पास होने पर ही डिप्लॉय करें।'],
+ ['Is infrastructure version controlled?','మౌలిక సదుపాయాల కోడ్ Gitలో ఉందా?','क्या इंफ्रास्ट्रक्चर कोड Git में है?','Version infrastructure definitions in Git.','ఇన్‌ఫ్రా కోడ్ Gitలో ఉంచండి.','इंफ्रा कोड Git में रखें।'],
+ ['Do you monitor cloud spending?','క్లౌడ్ ఖర్చులను గమనిస్తున్నారా?','क्या क्लाउड खर्च पर नज़र रखते हैं?','Set budget alerts and assign a cost owner.','బడ్జెట్ అలర్ట్‌లు సెట్ చేసి బాధ్యత అప్పగించండి.','बजट अलर्ट और खर्च की ज़िम्मेदारी तय करें।']
+];
+const form=$('readiness'),result=$('readiness-result');
+function update(){
+ const values=Array.from(form.querySelectorAll('select'),e=>e.selectedIndex);
+ const done=values.filter(Boolean).length;
+ const bar=document.createElement('progress');bar.max=8;bar.value=done;
+ bar.setAttribute('aria-label',t('Answered','సమాధానాలు','उत्तर'));
+ result.replaceChildren(done+'/8 '+t('answered','సమాధానాలు','उत्तर'),bar);
+ if(done!==8)return;
+ const score=Math.round(values.reduce((sum,v)=>sum+v-1,0)/16*100);
+ const list=document.createElement('ol');
+ for(const v of [1,2])values.forEach((answer,i)=>{
+   if(answer!==v)return;
+   const li=document.createElement('li');li.textContent=t(...controls[i].slice(3));list.append(li);
+ });
+ result.append(score+'% · '+t('Self-reported coverage. Next actions','స్వీయ అంచనా. తదుపరి చర్యలు','स्व-मूल्यांकन। अगले कदम'),list);
+ if(!list.children.length)result.append(t('Repeat after your next release.','తదుపరి విడుదల తర్వాత మళ్లీ పరీక్షించండి.','अगली रिलीज़ के बाद दोहराएँ।'));
+}
+function render(){
+ translate();
+ const selected=Array.from(form.querySelectorAll('select'),e=>e.selectedIndex);
+ $('assessment-intro').textContent=t('Eight checks on this device only. No = 0, partial = ½, yes = 1.','ఈ పరికరంలోనే ఎనిమిది ప్రశ్నలు. లేదు = 0, కొంత = ½, ఉంది = 1.','इसी डिवाइस पर आठ सवाल। नहीं = 0, आंशिक = ½, हाँ = 1।');
+ form.replaceChildren();
+ controls.forEach((row,i)=>{
+  const label=document.createElement('label'),select=document.createElement('select');
+  t('Choose|No|Partial|Yes','ఎంచుకోండి|లేదు|కొంత|ఉంది','चुनें|नहीं|आंशिक|हाँ').split('|').forEach(v=>select.add(new Option(v)));
+  select.selectedIndex=selected[i]||0;label.append(t(...row.slice(0,3)),select);form.append(label);
+ });
+ update();
+}
+form.onchange=update;form.onreset=()=>setTimeout(update,0);
+picker.addEventListener('change',()=>{try{localStorage.setItem('grd-lang',picker.value)}catch{}render()});
+render();
+})();
