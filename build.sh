@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 mkdir -p public
-cp index.html resume.html admin.html assistant.css assistant.js leads.js admin.js tools.js views.js robots.txt sitemap.xml public/
+cp service-*.html case-studies.html index.html resume.html admin.html assistant.css assistant.js leads.js admin.js tools.js views.js robots.txt sitemap.xml public/
 
 mkdir -p public/assets
 cp assets/gurumohan-headshot.webp public/assets/
