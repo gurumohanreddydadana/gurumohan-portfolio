@@ -81,5 +81,8 @@ document.getElementById('print-resume')?.addEventListener('click',()=>window.pri
   document.addEventListener('click', e => {
     if(e.target.closest?.('#booking-link')) track('calendar');
   },true);
-  document.addEventListener('lead-saved',()=>track('enquiry'));
+  document.addEventListener('lead-saved',e=>{
+    track('enquiry');
+    if(e.detail?.kind==='freelance') track('project');
+  });
 })();

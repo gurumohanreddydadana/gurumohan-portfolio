@@ -1,0 +1,62 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from urllib.parse import urlparse
+import os
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME_BIN') or None)
+ page=b.new_page(viewport={'width':390,'height':860})
+ events=[]; bodies=[]; errors=[]
+ page.on('pageerror',lambda e:errors.append(str(e)))
+ def serve(route):
+  req=route.request
+  path=urlparse(req.url).path
+  if path=='/api/config':return route.fulfill(json={'siteKey':'fake'})
+  if 'turnstile' in path:return route.fulfill(content_type='application/javascript',body="window.turnstile={render:()=>1,getResponse:()=> 'stub',reset:()=>{}}")
+  if path=='/api/views':
+   events.append((req.headers['x-source'],req.headers['x-event']))
+   return route.fulfill(status=204)
+  if path=='/api/leads':
+   bodies.append(req.post_data_json)
+   return route.fulfill(json={'message':'OK','id':'test'},status=201)
+  if path=='/api/admin/leads':
+   if req.method=='POST':return route.fulfill(json={'revision':1})
+   if 'views' in req.url:return route.fulfill(json=[{'page':'home:gemini:'+e,'hits':n} for e,n in [('enquiry',2),('view',10),('project',1)]])
+   return route.fulfill(json=[dict(bodies[0],id='test',revision=0,status='pending',ai_score=80,created_at='today')])
+  f=Path(path[1:] or 'index.html')
+  if str(f) in ['index.html','admin.html','admin.js','features.js','portfolio.js','views.js','leads.js','tools.js'] and f.is_file():return route.fulfill(path=f)
+  return route.abort()
+ page.route('**/*',serve)
+ page.goto('https://grd.test/?utm_source=gemini')
+ page.locator('#get-quote').click()
+ assert page.locator('#project-fields').is_visible()
+ for lang in ['hi','te','en']:
+  page.select_option('#language',lang)
+  print(lang,page.inner_text('legend'))
+  assert (page.inner_text('legend')=='Project quotation')==(lang=='en')
+  assert page.locator('#project-fields').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
+ for k,v in [('service','mobile'),('budget','large'),('urgency','week')]:page.select_option('[name='+k+']',v)
+ for k,v in [('delivery','Two weeks'),('details','Android CI/CD test'),('name','Demo'),('email','test@example.org')]:page.fill('[name='+k+']',v)
+ page.check('[name=consent]')
+ page.locator('#lead-form button').click()
+ page.wait_for_timeout(250)
+ assert bodies[0]['service']=='mobile' and ('gemini','project') in events and ('gemini','enquiry') in events,events
+ page.select_option('#lead-kind','recruiter')
+ assert page.locator('#project-fields').is_hidden()
+ assert not page.evaluate("new FormData(document.querySelector('#lead-form')).has('delivery')")
+ page.goto('https://grd.test/admin.html')
+ page.fill('#token','stub');page.click('#load')
+ page.wait_for_selector('.quote')
+ assert '84/100' in page.inner_text('#list'),page.inner_text('#list')
+ assert '10.00%' in page.inner_text('#traffic')
+ for k,v in [('hours','20'),('rate','35'),('delivery','Two weeks')]:page.fill('.quote [name='+k+']',v)
+ assert 'USD 700' in page.inner_text('output')
+ page.click('.quote button[type=submit]')
+ page.wait_for_selector('.quote button[type=button]:enabled')
+ with page.expect_download() as download:page.click('.quote button[type=button]')
+ assert 'USD 700' in download.value.path().read_text()
+ page.fill('.quote [name=rate]','40')
+ assert page.locator('.quote button[type=button]').is_disabled()
+ page.click('#logout')
+ assert not page.locator('#list article').count()
+ assert not errors,errors
+ print('Browser workflow passed',events)
