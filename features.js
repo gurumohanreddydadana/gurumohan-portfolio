@@ -2,7 +2,25 @@
 const $=id=>document.getElementById(id), picker=$('language');
 try{const l=localStorage.getItem('grd-lang');if(['en','te','hi'].includes(l))picker.value=l}catch{}
 const t=window.grdText=(en,te,hi)=>[en,te,hi][picker.selectedIndex]||en;
-const phrases=`About|పరిచయం|परिचय
+const phrases=`My background spans system administration, enterprise cloud delivery, infrastructure as code, container orchestration and mobile release engineering. I also build and publish independent apps and games.|సిస్టమ్ అడ్మినిస్ట్రేషన్, క్లౌడ్, ఇన్‌ఫ్రాస్ట్రక్చర్ యాజ్ కోడ్, కంటైనర్లు, మొబైల్ విడుదలలపై పనిచేశాను. సొంత యాప్‌లు, గేమ్‌లు కూడా ప్రచురిస్తాను.|मैंने सिस्टम प्रशासन, एंटरप्राइज़ क्लाउड, इंफ्रास्ट्रक्चर ऐज़ कोड, कंटेनर और मोबाइल रिलीज़ पर काम किया है। मैं अपने ऐप और गेम भी प्रकाशित करता हूँ।
+Cloud & infrastructure|క్లౌడ్ సేవలు|क्लाउड सेवाएँ
+Delivery & reliability|డెలివరీ మరియు విశ్వసనీయత|डिलीवरी और विश्वसनीयता
+Credentials|అర్హతలు|योग्यताएँ
+Cloud automation|క్లౌడ్ ఆటోమేషన్|क्लाउड ऑटोमेशन
+Kubernetes & platform engineering|Kubernetes మరియు ప్లాట్‌ఫారమ్ ఇంజనీరింగ్|Kubernetes और प्लेटफ़ॉर्म इंजीनियरिंग
+CI/CD optimization|CI/CD మెరుగుదల|CI/CD सुधार
+Mobile DevOps|మొబైల్ DevOps|मोबाइल DevOps
+Reliability consulting|విశ్వసనీయతపై సలహాలు|विश्वसनीयता पर परामर्श
+Read engineering case studies|కేస్ స్టడీలు చదవండి|केस स्टडी पढ़ें
+Explore GitHub repositories ↗|GitHub ప్రాజెక్టులు చూడండి ↗|GitHub प्रोजेक्ट देखें ↗
+Open DevOps Study Desk ↗|DevOps అధ్యయన కేంద్రం తెరవండి ↗|DevOps अध्ययन केंद्र खोलें ↗
+My hands-on learning hub for cloud infrastructure, platform engineering, production troubleshooting and interview preparation.|క్లౌడ్, ప్లాట్‌ఫారమ్ ఇంజనీరింగ్, ప్రొడక్షన్ సమస్యల పరిష్కారం, ఇంటర్వ్యూ సన్నాహాల కోసం సాధన కేంద్రం.|क्लाउड, प्लेटफ़ॉर्म इंजीनियरिंग, प्रोडक्शन समस्याओं और इंटरव्यू की तैयारी के लिए अभ्यास केंद्र।
+Open to DevOps consulting, platform engineering, mobile CI/CD and freelance collaborations.|DevOps కన్సల్టింగ్, ప్లాట్‌ఫారమ్ ఇంజనీరింగ్, మొబైల్ CI/CD మరియు ఫ్రీలాన్స్ ప్రాజెక్టులకు అందుబాటులో ఉన్నాను.|DevOps परामर्श, प्लेटफ़ॉर्म इंजीनियरिंग, मोबाइल CI/CD और फ्रीलांस प्रोजेक्ट के लिए उपलब्ध हूँ।
+Submit a project, job opportunity or preferred interview time. Interview requests require confirmation.|ప్రాజెక్ట్, ఉద్యోగం లేదా ఇంటర్వ్యూ సమయం పంపండి. ఇంటర్వ్యూకు నిర్ధారణ అవసరం.|प्रोजेक्ट, नौकरी या इंटरव्यू का समय भेजें। इंटरव्यू के लिए पुष्टि ज़रूरी है।
+Analyze match|పోలిక చూడండి|मिलान जाँचें
+Suggest hours with AI|AIతో సమయం అంచనా వేయండి|AI से समय का अनुमान लें
+Calculate estimate|అంచనా లెక్కించండి|अनुमान निकालें
+About|పరిచయం|परिचय
 Experience|అనుభవం|अनुभव
 Services|సేవలు|सेवाएँ
 Projects|ప్రాజెక్టులు|प्रोजेक्ट

@@ -25,3 +25,5 @@ main,footer,header{overflow-wrap:anywhere}
 #ga-panel{width:calc(100vw - 24px);max-width:380px}
 body{padding-bottom:64px}
 }
+
+main p a:not(.button),main article a:not(.button),footer a{text-decoration:underline;text-underline-offset:.2em}
