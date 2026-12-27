@@ -6,7 +6,8 @@ const direct=$('direct-contact');
 for(const link of direct.querySelectorAll('a:not([href^="#"])')){
  $('form-contact').append(link.cloneNode(true));
 }
-const phrases=`Request a demo|డెమో కోరండి|डेमो का अनुरोध करें
+const phrases=`All apps|అన్ని యాప్‌లు|सभी ऐप्स
+Request a demo|డెమో కోరండి|डेमो का अनुरोध करें
 Demo request|డెమో అభ్యర్థన|डेमो अनुरोध
 One-to-one walkthrough|మీ కోసం ప్రత్యేక డెమో|व्यक्तिगत डेमो
 What would you like to see? Tell Guru about your current setup and the problem you want to solve.|మీరు ఏం చూడాలనుకుంటున్నారు? ప్రస్తుతం వాడుతున్న టూల్స్, పరిష్కరించాల్సిన సమస్య గురించి గురుకు చెప్పండి.|आप क्या देखना चाहते हैं? गुरु को अपने मौजूदा सेटअप और समस्या के बारे में बताएँ।

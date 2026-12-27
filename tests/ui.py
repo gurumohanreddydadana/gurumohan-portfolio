@@ -94,6 +94,34 @@ with sync_playwright() as pw:
  assert 'preferred_time' not in bodies[-1] and 'demo_slot' not in bodies[-1]
  page.click('#get-quote')
  assert page.is_visible('#quote-fields') and page.is_hidden('#demo-slot')
+ # All store traffic is intercepted. Check the public links without leaving the fixture.
+ page.click('nav a[href="#apps"]')
+ cards=page.locator('.app-shelf a:visible')
+ assert cards.count()==26
+ urls=set()
+ for platform,count,store,cdn in [
+  ('android',19,'https://play.google.com/store/apps/details?id=','https://play-lh.googleusercontent.com/'),
+  ('ios',7,'https://apps.apple.com/in/app/','https://is1-ssl.mzstatic.com/')]:
+  page.click('[data-store="'+platform+'"]')
+  assert cards.count()==count
+  for card in cards.all():
+   url=card.get_attribute('href')
+   assert url.startswith(store) and url not in urls
+   urls.add(url)
+   assert card.locator('img').get_attribute('src').startswith(cdn)
+   assert 'noopener' in card.get_attribute('rel')
+ page.click('[data-store=all]')
+ assert cards.count()==26
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':860})
+  assert page.locator('#apps').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+ page.set_viewport_size({'width':390,'height':860})
+ page.click('[data-store=ios]')
+ page.click('#ga-toggle')
+ page.fill('#ga-input','Show your apps')
+ page.click('#ga-form button')
+ page.click('#ga-log a[href="#apps"]',timeout=5000)
+ assert cards.count()==26 and page.is_hidden('#ga-panel')
  page.goto('https://grd.test/admin.html')
  page.fill('#token','stub');page.click('#load')
  page.wait_for_selector('.quote')

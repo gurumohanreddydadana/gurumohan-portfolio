@@ -5,7 +5,7 @@
 [/terraform|azure|aws|gcp|cloud|infrastructure/i,'Azure is Guru’s primary cloud. He works with Terraform, AKS, ACR, Key Vault and Azure DevOps, with additional AWS and GCP experience.','View résumé','resume.html'],
 [/ai|mlops|openai|agent/i,'Guru contributed to an AI/MLOps project involving Azure OpenAI-oriented infrastructure, secure CI/CD, managed identity and monitoring.','View résumé','resume.html'],
 [/study|learn|lab|tutorial|training/i,'The DevOps Study Desk covers cloud, Kubernetes, GitOps, CI/CD, secrets and AI-assisted troubleshooting. Some resources may require access.','Open Study Desk','https://study.grdlabs.in/'],
-[/app|game|download|play store|portfolio/i,'Guru develops independent apps and games, including Women Trends: AI Photo Frames, Quotelyra and Ring & Rope Escape.','Google Play portfolio','https://play.google.com/store/apps/developer?id=Gurumohan+Reddy+Dadana'],
+[/app|game|download|play store|portfolio/i,'Guru develops independent apps and games, including Women Trends: AI Photo Frames, Quotelyra and Ring & Rope Escape.','Apps & games','#apps'],
 [/hire|contact|freelance|rate|price|available|join|consult|job|recruit/i,'Guru offers cloud automation, Kubernetes, CI/CD, mobile DevOps and reliability consulting. His December 2026 résumé lists immediate availability; confirm current availability and rates directly.','Contact Guru','https://www.linkedin.com/in/gurumohan-reddy-552846319'],
 [/certif|education|degree/i,'Guru’s résumé lists Azure Solutions Architect Expert, Azure DevOps Engineer Expert, Azure Administrator and Terraform Associate, plus a B.Tech in ECE. Current certification validity should be confirmed.','View résumé','resume.html'],
 [/pipeline|cicd|ci\/cd|jenkins|deployment|automation/i,'Guru builds reusable CI/CD pipelines with Azure DevOps and GitHub Actions, with Helm delivery, canary and blue-green strategies. His résumé reports a 40% deployment-time improvement at PwC.','View résumé','resume.html']];
@@ -27,6 +27,12 @@ function serviceLink(q){
  if(row)return [row.length===5?tr(...row.slice(2)):row[2],'/service-'+row[1]];
 }
 const history=[];let busy=false;async function ask(q){q=q.trim().slice(0,500);if(!q||busy)return;busy=true;stopVoice();add(q,true);input.value='';
+if(/^(?:apps?\s*(?:&|and)\s*games|apps|games)$|(?:show|view|browse|see|your|all) (?:your |the )?(?:android |ios |mobile )?(?:apps|games|app portfolio)|యాప్‌లు|ऐप्स/i.test(q)){
+ lastAnswer=tr('Browse my Android and iOS apps. Select an icon to open the store listing.','నా Android, iOS యాప్‌లను చూడండి. స్టోర్‌లో తెరవడానికి ఐకాన్ నొక్కండి.','मेरे Android और iOS ऐप्स देखें। स्टोर में खोलने के लिए आइकन चुनें।');
+ add(lastAnswer,false,[tr('All apps','అన్ని యాప్‌లు','सभी ऐप्स'),'#apps']);
+ log.lastElementChild.querySelector('a').onclick=()=>open(false);
+ busy=false;labels();return;
+}
 if(/\b(?:demo|walkthrough|demonstration)\b|డెమో|डेमो/i.test(q)){
  lastAnswer=tr('Choose a service and describe what you want to see. Guru will review your request and agree on a time with you.','సేవను ఎంచుకుని ఏం చూడాలో చెప్పండి. గురు మీతో సమయం నిర్ణయిస్తారు.','सेवा चुनें और बताएँ कि आप क्या देखना चाहते हैं। गुरु आपके साथ समय तय करेंगे।');
  add(lastAnswer,false,[tr('Request a demo','డెమో కోరండి','डेमो का अनुरोध करें'),'#request-demo']);
