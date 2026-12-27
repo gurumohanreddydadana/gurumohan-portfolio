@@ -1,0 +1,38 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f6;color:#112e37;font:16px/1.5 system-ui,sans-serif}
+main,header{width:min(1180px,92%);margin:auto}
+header,footer,.intro{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #cadad9;font-size:13px;letter-spacing:.09em}
+a,small{color:#00695f;font-weight:750;text-decoration:none}
+a:hover{text-decoration:underline}
+small{font-size:12px;letter-spacing:.1em}
+.intro{padding:32px 0 20px}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.05em;line-height:1.12;margin-top:10px}
+h2{font-size:23px;letter-spacing:-.035em;margin-top:6px}
+h3{font-size:16px;margin-top:24px}
+p{color:#48616b;max-width:76ch}
+.notice{background:#d9f2e9;color:#11584c;padding:13px 18px;border-radius:12px}
+.desk{display:grid;grid-template-columns:1fr 1.24fr 1fr;gap:16px;margin:20px 0}
+section{min-width:0;background:white;border:1px solid #d7e4e3;border-radius:20px;padding:clamp(18px,2vw,28px)}
+button,select{font:inherit;padding:11px 14px;min-height:46px;border:1px solid #b5ccca;border-radius:10px;background:white;color:#133941;cursor:pointer}
+button{font-weight:650}
+button:hover:enabled{border-color:#007669;background:#e6f8f5;color:#00493f}
+button:disabled{opacity:.58;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #c87906;outline-offset:3px}
+select,#register,#book,#conflict{width:100%;margin:6px 0}
+#book,#register,button[aria-pressed=true]{background:#00695f;color:white;border-color:#00695f}
+#slots,#steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
+#slots button span{display:block;font-size:13px;font-weight:500}
+#slots button:disabled{background:#edf2f3;opacity:1;color:#536674}
+ul,ol{padding:0;list-style:none}
+li{padding:10px 0;border-bottom:1px solid #d1e0de}
+.trace{background:#102e38;color:white}
+.trace small,.trace #result{color:#8df0ce}
+.trace p{color:#c2d5da;font-size:15px}
+.trace li{font:14px/1.6 monospace;border-color:#30535e;overflow-wrap:anywhere}
+#steps{grid-template-columns:repeat(4,1fr)}
+#explain{border-left:3px solid #008675;padding-left:16px}
+footer{padding:28px 0 50px}
+@media(max-width:930px){.desk{grid-template-columns:1fr 1fr}.trace{grid-column:1/-1}#steps{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.desk{grid-template-columns:1fr}.intro{padding:20px 0}header{font-size:11px}#steps button{font-size:14px;padding:8px}}

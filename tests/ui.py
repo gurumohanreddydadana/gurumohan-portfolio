@@ -41,6 +41,7 @@ with sync_playwright() as pw:
   assert region.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
  check_reach('#direct-contact')
  check_reach('#form-contact')
+ assert page.locator('#projects a[href="https://dental.grdlabs.in/"]').count()==1
  page.click('#ga-toggle')
  page.click('.ga-chips button:first-child')
  check_reach('#ga-log .reach')
@@ -138,5 +139,30 @@ with sync_playwright() as pw:
  assert page.locator('.quote button[type=button]').is_disabled()
  page.click('#logout')
  assert not page.locator('#list article').count()
+ def clinic(route):
+  name={'/':'dental.html','/dental.css':'dental.css','/dental.js':'dental.js'}.get(urlparse(route.request.url).path)
+  if name:return route.fulfill(path=Path(name))
+  return route.abort()
+ page.route('https://dental.grdlabs.in/**',clinic)
+ page.goto('https://dental.grdlabs.in/')
+ for width in [320,390,800,1280]:
+  page.set_viewport_size({'width':width,'height':800})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ assert page.is_disabled('#book')
+ page.click('#register')
+ page.click('#slots button:first-child')
+ page.click('#book')
+ assert '03:30 UTC' in page.inner_text('#logs')
+ assert page.is_disabled('#slots button:first-child')
+ page.click('#conflict')
+ assert '409' in page.inner_text('#logs')
+ assert page.locator('#slots button:disabled').count()==1
+ page.select_option('#person',index=1)
+ assert page.is_disabled('#book')
+ page.click('#register')
+ page.click('#steps button:last-child')
+ assert 'staging' in page.inner_text('#explain')
+ page.click('#reset')
+ assert page.locator('#slots button:disabled').count()==0 and page.inner_text('#logs')==''
  assert not errors,errors
  print('Browser workflow passed',events)

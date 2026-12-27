@@ -83,3 +83,21 @@ assert.equal(savedDemo.kind,'freelance');
 assert.equal(savedDemo.status,'pending');
 assert.equal(savedDemo.preferred_time,null);
 console.log(n,'API scenarios passed');
+
+const {onRequest:routeLab}=await import('../functions/_middleware.js');
+const simulate=(path,method='GET',host='dental.grdlabs.in')=>routeLab({
+ request:new Request('https://'+host+path,{method}),
+ next:()=>new Response('portfolio'),
+ env:{ASSETS:{fetch:async url=>new Response(new URL(url).pathname)}}
+});
+for(const file of ['/','/dental.css','/dental.js']){
+ const asset=await simulate(file);
+ assert.equal(await asset.text(), file==='/'?'/dental':file);
+ assert.match(asset.headers.get('Content-Security-Policy'),/default-src 'none'/);
+}
+for(const path of ['/admin','/admin.html','/api/leads','/api/admin/leads','/api/chat']){
+ assert.equal((await simulate(path)).status,404);
+ assert.equal(await (await simulate(path,'GET','grdlabs.in')).text(),'portfolio');
+}
+assert.equal((await simulate('/','POST')).status,405);
+console.log('Dental route checks passed');

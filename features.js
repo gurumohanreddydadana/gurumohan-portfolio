@@ -6,7 +6,10 @@ const direct=$('direct-contact');
 for(const link of direct.querySelectorAll('a:not([href^="#"])')){
  $('form-contact').append(link.cloneNode(true));
 }
-const phrases=`All apps|అన్ని యాప్‌లు|सभी ऐप्स
+const phrases=`Interactive simulation|ఇంటరాక్టివ్ సిమ్యులేషన్|इंटरैक्टिव सिमुलेशन
+Launch dental simulation ↗|డెంటల్ సిమ్యులేషన్ తెరవండి ↗|डेंटल सिमुलेशन खोलें ↗
+Register a fictional patient, book a 30-minute visit and test a double booking. Explore how Azure DevOps moves the clinic from Docker Compose to AKS.|ఒక కల్పిత రోగిని నమోదు చేసి, 30 నిమిషాల అపాయింట్‌మెంట్ బుక్ చేయండి. అదే సమయాన్ని మళ్లీ బుక్ చేసి చూడండి. Azure DevOps ద్వారా Docker Compose నుంచి AKS వరకు ప్రయాణాన్ని తెలుసుకోండి.|एक काल्पनिक मरीज़ दर्ज करें, 30 मिनट का समय बुक करें और दोबारा उसी समय की बुकिंग आज़माएँ। Azure DevOps के ज़रिए Docker Compose से AKS तक के चरण देखें।
+All apps|అన్ని యాప్‌లు|सभी ऐप्स
 Request a demo|డెమో కోరండి|डेमो का अनुरोध करें
 Demo request|డెమో అభ్యర్థన|डेमो अनुरोध
 One-to-one walkthrough|మీ కోసం ప్రత్యేక డెమో|व्यक्तिगत डेमो
