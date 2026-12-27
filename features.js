@@ -6,7 +6,18 @@ const direct=$('direct-contact');
 for(const link of direct.querySelectorAll('a:not([href^="#"])')){
  $('form-contact').append(link.cloneNode(true));
 }
-const phrases=`Call Guru|గురుకు కాల్ చేయండి|गुरु को कॉल करें
+const phrases=`Request a demo|డెమో కోరండి|डेमो का अनुरोध करें
+Demo request|డెమో అభ్యర్థన|डेमो अनुरोध
+One-to-one walkthrough|మీ కోసం ప్రత్యేక డెమో|व्यक्तिगत डेमो
+What would you like to see? Tell Guru about your current setup and the problem you want to solve.|మీరు ఏం చూడాలనుకుంటున్నారు? ప్రస్తుతం వాడుతున్న టూల్స్, పరిష్కరించాల్సిన సమస్య గురించి గురుకు చెప్పండి.|आप क्या देखना चाहते हैं? गुरु को अपने मौजूदा सेटअप और समस्या के बारे में बताएँ।
+For example, you could walk through an Android release, an Azure deployment or a Kubernetes rollback.|ఉదాహరణకు Android విడుదల, Azure డిప్లాయ్‌మెంట్ లేదా Kubernetes రోల్‌బ్యాక్ చూడవచ్చు.|उदाहरण के लिए Android रिलीज़, Azure डिप्लॉयमेंट या Kubernetes रोलबैक देखें।
+What happens next?|తర్వాత ఏం జరుగుతుంది?|आगे क्या होगा?
+Guru reviews your requirements, agrees on a time with you and tailors the walkthrough to your project.|గురు మీ అవసరాలను పరిశీలించి, మీతో సమయం నిర్ణయించి, మీ ప్రాజెక్ట్‌కు తగిన డెమో సిద్ధం చేస్తారు.|गुरु आपकी ज़रूरतें समझकर आपके साथ समय तय करेंगे और आपके प्रोजेक्ट के अनुसार डेमो तैयार करेंगे।
+Share your requirements|మీ అవసరాలు తెలియజేయండి|अपनी ज़रूरतें बताएँ
+No budget required. Meeting time is confirmed separately.|బడ్జెట్ చెప్పాల్సిన అవసరం లేదు. సమావేశ సమయం విడిగా నిర్ధారిస్తాము.|बजट बताना ज़रूरी नहीं है। बैठक के समय की पुष्टि अलग से होगी।
+Preferred day, time and time zone (optional)|మీకు అనుకూలమైన రోజు, సమయం, టైమ్ జోన్ (ఐచ్ఛికం)|पसंदीदा दिन, समय और समय क्षेत्र (वैकल्पिक)
+What do you use today, and what should the demo show?|ఇప్పుడు ఏం వాడుతున్నారు? డెమోలో ఏం చూడాలనుకుంటున్నారు?|आप अभी क्या इस्तेमाल करते हैं और डेमो में क्या देखना चाहते हैं?
+Call Guru|గురుకు కాల్ చేయండి|गुरु को कॉल करें
 Send an enquiry|వివరాలు పంపండి|पूछताछ भेजें
 Contact Guru|గురును సంప్రదించండి|गुरु से संपर्क करें
 Skip to content|విషయానికి వెళ్లండి|मुख्य सामग्री पर जाएँ

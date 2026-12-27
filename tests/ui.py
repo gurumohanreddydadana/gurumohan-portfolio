@@ -74,6 +74,26 @@ with sync_playwright() as pw:
  page.select_option('#lead-kind','recruiter')
  assert page.locator('#project-fields').is_hidden()
  assert not page.evaluate("new FormData(document.querySelector('#lead-form')).has('delivery')")
+ page.click('.hero-actions a[href="#request-demo"]')
+ page.click('#start-demo')
+ assert page.input_value('#lead-kind')=='demo'
+ assert page.is_hidden('#quote-fields') and page.is_visible('#demo-slot')
+ for language in ['te','hi','en']:
+  page.select_option('#language',language)
+  assert (page.inner_text('#demo-title')=='Request a demo')==(language=='en')
+  assert page.locator('.demo-invite').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+ page.select_option('[name=service]','devops')
+ for k,v in [('name','Example'),('email','demo@example.org'),('details','Pipeline walkthrough'),('demo_slot','Friday 2pm IST')]:
+  page.fill('[name='+k+']',v)
+ page.check('[name=consent]')
+ page.click('#lead-form button')
+ page.get_by_text('Demo request received.',exact=False).wait_for(timeout=5000)
+ assert len(bodies)==2 and bodies[-1]['kind']=='freelance'
+ assert bodies[-1]['details']=='[Demo request] Pipeline walkthrough'
+ assert bodies[-1]['delivery']=='Demo request · Friday 2pm IST'
+ assert 'preferred_time' not in bodies[-1] and 'demo_slot' not in bodies[-1]
+ page.click('#get-quote')
+ assert page.is_visible('#quote-fields') and page.is_hidden('#demo-slot')
  page.goto('https://grd.test/admin.html')
  page.fill('#token','stub');page.click('#load')
  page.wait_for_selector('.quote')

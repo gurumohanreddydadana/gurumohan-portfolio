@@ -27,6 +27,12 @@ function serviceLink(q){
  if(row)return [row.length===5?tr(...row.slice(2)):row[2],'/service-'+row[1]];
 }
 const history=[];let busy=false;async function ask(q){q=q.trim().slice(0,500);if(!q||busy)return;busy=true;stopVoice();add(q,true);input.value='';
+if(/\b(?:demo|walkthrough|demonstration)\b|డెమో|डेमो/i.test(q)){
+ lastAnswer=tr('Choose a service and describe what you want to see. Guru will review your request and agree on a time with you.','సేవను ఎంచుకుని ఏం చూడాలో చెప్పండి. గురు మీతో సమయం నిర్ణయిస్తారు.','सेवा चुनें और बताएँ कि आप क्या देखना चाहते हैं। गुरु आपके साथ समय तय करेंगे।');
+ add(lastAnswer,false,[tr('Request a demo','డెమో కోరండి','डेमो का अनुरोध करें'),'#request-demo']);
+ log.lastElementChild.querySelector('a').onclick=()=>open(false);
+ busy=false;labels();return;
+}
 if(q===contactChip.textContent || /\b(?:contact|reach (?:you|guru|him|out)|phone|telephone|call|whats\s*app|e-?mail|hire guru|enquir(?:y|ies)|inquir(?:y|ies)|get in touch|talk to guru)\b|సంప్రదించ|కాల్|వాట్సా|ఫోన్|संपर्क|कॉल|फ़ोन|फोन|व्हाट्स/i.test(q)){
  const links=document.getElementById('direct-contact').cloneNode(true);
  links.removeAttribute('id');
