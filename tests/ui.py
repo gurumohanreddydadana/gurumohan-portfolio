@@ -5,11 +5,15 @@ import os
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_BIN') or None)
  page=b.new_page(viewport={'width':390,'height':860})
- events=[]; bodies=[]; errors=[]
+ events=[]; bodies=[]; errors=[]; chats=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
  def serve(route):
   req=route.request
   path=urlparse(req.url).path
+  if path=='/api/chat':
+   chats.append(req.post_data_json)
+   if 'Android' in req.post_data:return route.fulfill(json={'answer':'Android build help'})
+   return route.fulfill(status=503,json={})
   if path=='/api/config':return route.fulfill(json={'siteKey':'fake'})
   if 'turnstile' in path:return route.fulfill(content_type='application/javascript',body="window.turnstile={render:()=>1,getResponse:()=> 'stub',reset:()=>{}}")
   if path=='/api/views':
@@ -23,10 +27,36 @@ with sync_playwright() as pw:
    if 'views' in req.url:return route.fulfill(json=[{'page':'home:gemini:'+e,'hits':n} for e,n in [('enquiry',2),('view',10),('project',1)]])
    return route.fulfill(json=[dict(bodies[0],id='test',revision=0,status='pending',ai_score=80,created_at='today')])
   f=Path(path[1:] or 'index.html')
-  if str(f) in ['index.html','admin.html','admin.js','features.js','portfolio.js','views.js','leads.js','tools.js'] and f.is_file():return route.fulfill(path=f)
+  if str(f) in ['index.html','admin.html','admin.js','features.js','portfolio.js','views.js','leads.js','tools.js','assistant.js','assistant.css'] and f.is_file():return route.fulfill(path=f)
   return route.abort()
  page.route('**/*',serve)
  page.goto('https://grd.test/?utm_source=gemini')
+ def check_reach(selector):
+  region=page.locator(selector)
+  call=region.locator('a[href^="tel:"]')
+  assert call.is_visible() and call.get_attribute('href')=='tel:+918125250034'
+  wa=region.locator('a[href^="https://wa.me/"]')
+  assert wa.is_visible() and wa.get_attribute('href')=='https://wa.me/918125250034'
+  assert 'noreferrer' in wa.get_attribute('rel')
+  assert region.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+ check_reach('#direct-contact')
+ check_reach('#form-contact')
+ page.click('#ga-toggle')
+ page.click('.ga-chips button:first-child')
+ check_reach('#ga-log .reach')
+ page.click('#ga-log a[href="#enquiries"]')
+ assert page.locator('#ga-panel').is_hidden()
+ page.click('#ga-toggle')
+ for question in ['How can I contact you?', 'WhatsApp number?', 'ఎలా సంప్రదించాలి?', 'संपर्क कैसे करें?']:
+  page.fill('#ga-input',question)
+  page.click('#ga-form button')
+  check_reach('#ga-log .ga-bot:last-child .reach')
+ assert not chats and not bodies
+ for q,slug in [('Android build','android-cicd'),('iOS CI/CD','ios-cicd'),('Google Play Store','play-store-submission'),('Apple App Store','app-store-submission'),('DevOps help','devops-consulting')]:
+  page.fill('#ga-input',q)
+  page.click('#ga-form button')
+  page.wait_for_selector('#ga-log a[href="/service-'+slug+'"]',timeout=5000)
+ page.click('#ga-close')
  page.locator('#get-quote').click()
  assert page.locator('#project-fields').is_visible()
  for lang in ['hi','te','en']:
@@ -40,6 +70,7 @@ with sync_playwright() as pw:
  page.locator('#lead-form button').click()
  page.wait_for_timeout(250)
  assert bodies[0]['service']=='mobile' and ('gemini','project') in events and ('gemini','enquiry') in events,events
+ check_reach('#form-contact')
  page.select_option('#lead-kind','recruiter')
  assert page.locator('#project-fields').is_hidden()
  assert not page.evaluate("new FormData(document.querySelector('#lead-form')).has('delivery')")
@@ -47,6 +78,7 @@ with sync_playwright() as pw:
  page.fill('#token','stub');page.click('#load')
  page.wait_for_selector('.quote')
  assert '84/100' in page.inner_text('#list'),page.inner_text('#list')
+ assert 'Project share of enquiries: 50.0%' in page.inner_text('#traffic')
  assert '10.00%' in page.inner_text('#traffic')
  for k,v in [('hours','20'),('rate','35'),('delivery','Two weeks')]:page.fill('.quote [name='+k+']',v)
  assert 'USD 700' in page.inner_text('output')

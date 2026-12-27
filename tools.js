@@ -16,7 +16,7 @@ function calculate(){
  const [h,r,f]=['hours','rate','fx'].map(id=>Number($t(id).value));
  const range=(n,c)=>[n,n*1.25].map(v=>v.toLocaleString('en-IN',{style:'currency',currency:c})).join(' – ');
  $t('estimate-result').textContent=h>=1&&h<=2000&&r>=10&&r<=500&&f>0&&f<10000?
- range(h*r,'USD')+' / '+range(h*r*f,'INR')+' including up to 25% contingency. Indicative only.':'Check hours, hourly rate and currency conversion.';
+ range(h*r,'USD')+' / '+range(h*r*f,'INR')+window.grdText(' including up to 25% contingency. Indicative only.',' ఇది అంచనా మాత్రమే. అదనపు ఖర్చుల కోసం 25% వరకు కలిపాం.',' यह केवल अनुमान है। अतिरिक्त खर्च के लिए 25% तक शामिल है।'):window.grdText('Check hours, hourly rate and currency conversion.','గంటలు, రేటు, మారకం విలువ చూడండి.','घंटे, दर और विनिमय दर जाँचें।');
 }
 $t('estimate-run').onclick=calculate;
 $t('suggest').onclick=()=>analyze('estimate',{scope:$t('scope').value},'assumptions',b=>{

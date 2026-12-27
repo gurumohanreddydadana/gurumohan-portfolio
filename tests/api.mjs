@@ -42,7 +42,7 @@ const quote={action:'quote',id,revision:0,hours:20,rate:35,currency:'USD',delive
 for(const patch of [{rate:0},{hours:2001},{revision:-1},{currency:'GBP'},{delivery:''}])await test(req(admin,{...quote,...patch}),400);
 assert.deepEqual(await test(req(admin,quote),200),{total:700,revision:1});
 await test(req(admin,quote),409);
-await test(req(admin,{...quote,revision:1,rate:2000,currency:'INR'}),200);
+assert.deepEqual(await test(req(admin,{...quote,revision:1,rate:2000,currency:'INR'}),200),{total:40000,revision:2});
 await test(req(admin,{id,status:'closed'}),200);
 await test(req(admin,{...quote,revision:2}),409);
 await test(req(admin,null,'?score='+id),503);
@@ -54,4 +54,24 @@ const event={'X-Page':'home','X-Source':'claude','X-Event':'project'};
 await test(req(views,{},'',event),204);
 await test(req(views,{},'',{...event,'X-Page':'blog'}),400);
 assert.equal((await test(req(admin,null,'?views=1'),200))[0].page,'home:claude:project');
+// A request without a bearer token must fail before touching storage.
+const unauth = await admin({request:new Request(origin),env:{ADMIN_TOKEN:'stub'}});
+assert.equal(unauth.status,401);
+assert.equal(unauth.headers.get('cache-control'),'no-store');
+
+const {onRequestPost:chat}=await import('../functions/api/chat.js');
+const ask=(language,role='user')=>new Request(origin+'/api/chat',{
+ method:'POST',headers:{origin},
+ body:JSON.stringify({language,messages:[{role,content:'Android CI/CD help'}]})
+});
+for(const [code,language] of Object.entries({en:'English',hi:'Hindi',te:'Telugu'})){
+ const AI={run:async (_,opts)=>{
+  assert.ok(opts.messages[0].content.includes('Reply in '+language));
+  assert.equal(opts.messages.at(-1).content,'Android CI/CD help');
+  return {response:'Synthetic reply'};
+ }};
+ assert.deepEqual(await test(chat({request:ask(code),env:{AI}}),200),{answer:'Synthetic reply'});
+}
+await test(chat({request:ask('en'),env:{}}),503);
+await test(chat({request:ask('en','system'),env:{AI:{}}}),400);
 console.log(n,'API scenarios passed');
