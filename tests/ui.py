@@ -5,12 +5,13 @@ import os
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_BIN') or None)
  page=b.new_page(viewport={'width':390,'height':860})
- events=[]; bodies=[]; errors=[]
+ events=[]; bodies=[]; errors=[]; chats=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
  def serve(route):
   req=route.request
   path=urlparse(req.url).path
   if path=='/api/chat':
+   chats.append(req.post_data_json)
    if 'Android' in req.post_data:return route.fulfill(json={'answer':'Android build help'})
    return route.fulfill(status=503,json={})
   if path=='/api/config':return route.fulfill(json={'siteKey':'fake'})
@@ -30,7 +31,27 @@ with sync_playwright() as pw:
   return route.abort()
  page.route('**/*',serve)
  page.goto('https://grd.test/?utm_source=gemini')
+ def check_reach(selector):
+  region=page.locator(selector)
+  call=region.locator('a[href^="tel:"]')
+  assert call.is_visible() and call.get_attribute('href')=='tel:+918125250034'
+  wa=region.locator('a[href^="https://wa.me/"]')
+  assert wa.is_visible() and wa.get_attribute('href')=='https://wa.me/918125250034'
+  assert 'noreferrer' in wa.get_attribute('rel')
+  assert region.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+ check_reach('#direct-contact')
+ check_reach('#form-contact')
  page.click('#ga-toggle')
+ page.click('.ga-chips button:first-child')
+ check_reach('#ga-log .reach')
+ page.click('#ga-log a[href="#enquiries"]')
+ assert page.locator('#ga-panel').is_hidden()
+ page.click('#ga-toggle')
+ for question in ['How can I contact you?', 'WhatsApp number?', 'ఎలా సంప్రదించాలి?', 'संपर्क कैसे करें?']:
+  page.fill('#ga-input',question)
+  page.click('#ga-form button')
+  check_reach('#ga-log .ga-bot:last-child .reach')
+ assert not chats and not bodies
  for q,slug in [('Android build','android-cicd'),('iOS CI/CD','ios-cicd'),('Google Play Store','play-store-submission'),('Apple App Store','app-store-submission'),('DevOps help','devops-consulting')]:
   page.fill('#ga-input',q)
   page.click('#ga-form button')
@@ -49,6 +70,7 @@ with sync_playwright() as pw:
  page.locator('#lead-form button').click()
  page.wait_for_timeout(250)
  assert bodies[0]['service']=='mobile' and ('gemini','project') in events and ('gemini','enquiry') in events,events
+ check_reach('#form-contact')
  page.select_option('#lead-kind','recruiter')
  assert page.locator('#project-fields').is_hidden()
  assert not page.evaluate("new FormData(document.querySelector('#lead-form')).has('delivery')")

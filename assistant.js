@@ -26,14 +26,34 @@ function serviceLink(q){
  const row=routes.find(([pattern])=>pattern.test(q));
  if(row)return [row.length===5?tr(...row.slice(2)):row[2],'/service-'+row[1]];
 }
-const history=[];let busy=false;async function ask(q){q=q.trim().slice(0,500);if(!q||busy)return;busy=true;stopVoice();add(q,true);input.value='';input.disabled=true;history.push({role:'user',content:q});const status=document.createElement('div');status.className='ga-bot';status.textContent=tr('Thinking…','ఆలోచిస్తున్నాను…','सोच रहा हूँ…');log.append(status);try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:lang.value,messages:history.slice(-9)}),signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('Unavailable');const data=await response.json();if(typeof data.answer!=='string')throw Error('Invalid response');lastAnswer=data.answer;add(data.answer,false,serviceLink(q));history.push({role:'assistant',content:data.answer.slice(0,1500)});}catch{
+const history=[];let busy=false;async function ask(q){q=q.trim().slice(0,500);if(!q||busy)return;busy=true;stopVoice();add(q,true);input.value='';
+if(q===contactChip.textContent || /\b(?:contact|reach (?:you|guru|him|out)|phone|telephone|call|whats\s*app|e-?mail|hire guru|enquir(?:y|ies)|inquir(?:y|ies)|get in touch|talk to guru)\b|సంప్రదించ|కాల్|వాట్సా|ఫోన్|संपर्क|कॉल|फ़ोन|फोन|व्हाट्स/i.test(q)){
+ const links=document.getElementById('direct-contact').cloneNode(true);
+ links.removeAttribute('id');
+ const number=links.querySelector('[href^="tel:"]').getAttribute('href').slice(4);
+ lastAnswer=tr(
+  'Call or WhatsApp Guru at '+number+', or use the enquiry form for a project, job or interview request.',
+  'గురుకు '+number+' నంబర్‌లో కాల్ లేదా WhatsApp చేయండి. ప్రాజెక్ట్, ఉద్యోగం లేదా ఇంటర్వ్యూ కోసం ఫారం పంపండి.',
+  'गुरु को '+number+' पर कॉल या WhatsApp करें। प्रोजेक्ट, नौकरी या इंटरव्यू के लिए फ़ॉर्म भरें।'
+ );
+ add(lastAnswer);
+ links.querySelector('[href="#enquiries"]').addEventListener('click',()=>open(false));
+ log.lastElementChild.append(links);
+ log.scrollTop=log.scrollHeight;
+ busy=false;labels();return;
+}
+input.disabled=true;history.push({role:'user',content:q});const status=document.createElement('div');status.className='ga-bot';status.textContent=tr('Thinking…','ఆలోచిస్తున్నాను…','सोच रहा हूँ…');log.append(status);try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:lang.value,messages:history.slice(-9)}),signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('Unavailable');const data=await response.json();if(typeof data.answer!=='string')throw Error('Invalid response');lastAnswer=data.answer;add(data.answer,false,serviceLink(q));history.push({role:'assistant',content:data.answer.slice(0,1500)});}catch{
  const service=serviceLink(q);
  if(service){
    lastAnswer=tr('AI is unavailable. See the related service below.','AI అందుబాటులో లేదు. సంబంధిత సేవను క్రింద చూడండి.','AI उपलब्ध नहीं है। संबंधित सेवा नीचे देखें।');
    add(lastAnswer,false,service);
    return;
  }
- let found=entries.find(e=>e[0].test(q));let answer=found?found[1]:'Please contact Guru directly for further details.';lastAnswer=answer;add('Offline FAQ: '+answer,false,found?found.slice(2):['LinkedIn','https://www.linkedin.com/in/gurumohan-reddy-552846319']);history.push({role:'assistant',content:answer});}finally{status.remove();busy=false;input.disabled=false;labels();if(!panel.hidden)input.focus();}}toggle.onclick=()=>open(panel.hidden);$('#ga-close').onclick=()=>open(false);root.addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});$('#ga-form').onsubmit=e=>{e.preventDefault();ask(input.value)};for(let q of ['Experience','Hire Guru','Kubernetes','Mobile CI/CD','Study Desk','Apps & games']){let b=document.createElement('button');b.textContent=q;b.onclick=()=>ask(b.textContent);$('.ga-chips').append(b)}add('Hello! I can help you explore Guru’s professional background, services and projects. What would you like to know?');
+ let found=entries.find(e=>e[0].test(q));let answer=found?found[1]:'Please contact Guru directly for further details.';lastAnswer=answer;add('Offline FAQ: '+answer,false,found?found.slice(2):['LinkedIn','https://www.linkedin.com/in/gurumohan-reddy-552846319']);history.push({role:'assistant',content:answer});}finally{status.remove();busy=false;input.disabled=false;labels();if(!panel.hidden)input.focus();}}toggle.onclick=()=>open(panel.hidden);$('#ga-close').onclick=()=>open(false);root.addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});$('#ga-form').onsubmit=e=>{e.preventDefault();ask(input.value)};const contactChip=document.createElement('button');
+contactChip.textContent='Contact Guru';
+contactChip.onclick=()=>ask(contactChip.textContent);
+$('.ga-chips').append(contactChip);
+for(let q of ['Experience','Hire Guru','Kubernetes','Mobile CI/CD','Study Desk','Apps & games']){let b=document.createElement('button');b.textContent=q;b.onclick=()=>ask(b.textContent);$('.ga-chips').append(b)}add('Hello! I can help you explore Guru’s professional background, services and projects. What would you like to know?');
 const lang=document.getElementById('language'),tr=window.grdText;
 const locale=()=>({en:'en-IN',te:'te-IN',hi:'hi-IN'})[lang.value];
 const mic=$('#ga-mic'),read=$('#ga-read'),notice=$('#voice-status');
