@@ -74,4 +74,12 @@ for(const [code,language] of Object.entries({en:'English',hi:'Hindi',te:'Telugu'
 }
 await test(chat({request:ask('en'),env:{}}),503);
 await test(chat({request:ask('en','system'),env:{AI:{}}}),400);
+const demo={...project,details:'[Demo request] Pipeline walkthrough',delivery:'Demo request · Friday 2pm IST',urgency:'flexible',budget:'discuss'};
+const created=await test(req(lead,demo),201);
+const savedDemo=(await test(req(admin),200)).find(r=>r.id===created.id);
+assert.equal(savedDemo.details,demo.details);
+assert.equal(savedDemo.delivery,demo.delivery);
+assert.equal(savedDemo.kind,'freelance');
+assert.equal(savedDemo.status,'pending');
+assert.equal(savedDemo.preferred_time,null);
 console.log(n,'API scenarios passed');
