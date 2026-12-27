@@ -89,7 +89,14 @@ function showTraffic(rows){
   }
   const note=document.createElement('small');
   note.textContent='Source uses a recognized campaign or referrer, carried across internal links for 30 minutes per tab. Project requests are a subset of enquiries tracked since Phase 3. Views include repeat visits. Each action counts once per page load. Calendar clicks are not confirmed bookings. Direct includes visits with no referrer.';
-  box.append(table,note);
+  const totals=[...sources.values()].reduce((a,s)=>({
+    views:a.views+s.view, requests:a.requests+s.enquiry, projects:a.projects+s.project
+  }),{views:0,requests:0,projects:0});
+  const summary=document.createElement('p');
+  const share=totals.requests?(100*totals.projects/totals.requests).toFixed(1)+'%':'—';
+  summary.textContent='Tracked enquiries: '+totals.requests+' · Project requests: '+totals.projects+
+    ' · Project share of enquiries: '+share+' · Attributed page views: '+totals.views;
+  box.append(summary,table,note);
 }
 
 const budgetLabels={small:'under $500',medium:'$500–1,999',large:'$2,000–4,999',enterprise:'$5,000+',discuss:'to discuss'};

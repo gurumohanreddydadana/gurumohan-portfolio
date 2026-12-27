@@ -2,7 +2,9 @@
 const $=id=>document.getElementById(id), picker=$('language');
 try{const l=localStorage.getItem('grd-lang');if(['en','te','hi'].includes(l))picker.value=l}catch{}
 const t=window.grdText=(en,te,hi)=>[en,te,hi][picker.selectedIndex]||en;
-const phrases=`Project quotation|ప్రాజెక్ట్ ధర ప్రతిపాదన|प्रोजेक्ट का कोटेशन
+const phrases=`Skip to content|విషయానికి వెళ్లండి|मुख्य सामग्री पर जाएँ
+Property management application project with FastAPI and PostgreSQL.|FastAPI, PostgreSQLతో రూపొందించిన వసతి గృహ నిర్వహణ ప్రాజెక్ట్.|FastAPI और PostgreSQL पर आधारित आवास प्रबंधन प्रोजेक्ट।
+Project quotation|ప్రాజెక్ట్ ధర ప్రతిపాదన|प्रोजेक्ट का कोटेशन
 Service required|కావాల్సిన సేవ|आवश्यक सेवा
 Choose a service|సేవ ఎంచుకోండి|सेवा चुनें
 Cloud infrastructure|క్లౌడ్ మౌలిక వసతులు|क्लाउड इन्फ्रास्ट्रक्चर

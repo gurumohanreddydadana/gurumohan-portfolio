@@ -10,6 +10,9 @@ with sync_playwright() as pw:
  def serve(route):
   req=route.request
   path=urlparse(req.url).path
+  if path=='/api/chat':
+   if 'Android' in req.post_data:return route.fulfill(json={'answer':'Android build help'})
+   return route.fulfill(status=503,json={})
   if path=='/api/config':return route.fulfill(json={'siteKey':'fake'})
   if 'turnstile' in path:return route.fulfill(content_type='application/javascript',body="window.turnstile={render:()=>1,getResponse:()=> 'stub',reset:()=>{}}")
   if path=='/api/views':
@@ -23,10 +26,16 @@ with sync_playwright() as pw:
    if 'views' in req.url:return route.fulfill(json=[{'page':'home:gemini:'+e,'hits':n} for e,n in [('enquiry',2),('view',10),('project',1)]])
    return route.fulfill(json=[dict(bodies[0],id='test',revision=0,status='pending',ai_score=80,created_at='today')])
   f=Path(path[1:] or 'index.html')
-  if str(f) in ['index.html','admin.html','admin.js','features.js','portfolio.js','views.js','leads.js','tools.js'] and f.is_file():return route.fulfill(path=f)
+  if str(f) in ['index.html','admin.html','admin.js','features.js','portfolio.js','views.js','leads.js','tools.js','assistant.js','assistant.css'] and f.is_file():return route.fulfill(path=f)
   return route.abort()
  page.route('**/*',serve)
  page.goto('https://grd.test/?utm_source=gemini')
+ page.click('#ga-toggle')
+ for q,slug in [('Android build','android-cicd'),('iOS CI/CD','ios-cicd'),('Google Play Store','play-store-submission'),('Apple App Store','app-store-submission'),('DevOps help','devops-consulting')]:
+  page.fill('#ga-input',q)
+  page.click('#ga-form button')
+  page.wait_for_selector('#ga-log a[href="/service-'+slug+'"]',timeout=5000)
+ page.click('#ga-close')
  page.locator('#get-quote').click()
  assert page.locator('#project-fields').is_visible()
  for lang in ['hi','te','en']:
@@ -47,6 +56,7 @@ with sync_playwright() as pw:
  page.fill('#token','stub');page.click('#load')
  page.wait_for_selector('.quote')
  assert '84/100' in page.inner_text('#list'),page.inner_text('#list')
+ assert 'Project share of enquiries: 50.0%' in page.inner_text('#traffic')
  assert '10.00%' in page.inner_text('#traffic')
  for k,v in [('hours','20'),('rate','35'),('delivery','Two weeks')]:page.fill('.quote [name='+k+']',v)
  assert 'USD 700' in page.inner_text('output')
